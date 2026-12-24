@@ -32,7 +32,7 @@ D={'hq':[short(h) for h in HQs],
  'st':[[HQs.index(h),n.replace('소방서',''),round(float(la),4),round(float(lo),4)] for h,n,la,lo in zip(S['본부'],S['소방서'],S['lat'],S['lon'])]+[[HQs.index(h),o,round(la,4),round(lo,4),1] for h,o,la,lo in zip(X['본부'],X['조직'],X['lat'],X['lon'])],
  'pt':[[HQs.index(home[i]),round(float(la),4),round(float(lo),4),*map(int,cnt[i]),round(float(fu[i]),2),round(float(dU[i]),3),nm] for i,(la,lo,nm) in enumerate(zip(np.concatenate([E.lat.values,U.lat.values[A.fu_idx]]),np.concatenate([E.lon.values,U.lon.values[A.fu_idx]]),[f"{g if str(g)!='nan' else s} {e if str(e)!='nan' else ''}".strip() for s,g,e in zip(E['sido'],E['gu'],E['emd'])]+[f"{U['sgg'][i]}(지하·역사)" for i in A.fu_idx]))],
  'plans':{**{k:Z[k].tolist() for k in ('B','S','R','P','H','D')}},'special':[int(v) for v in xs],
- 'prov':prov,'ev':ev,'Q':QT,'T':base64.b64encode(q.tobytes()).decode(),'gap':[round(float(v),1) for v in json.load(open('robot_curve.json'))['gap']['2025'][:61]],'ver':'2026-12-25 v9'}
+ 'prov':prov,'ev':ev,'Q':QT,'T':base64.b64encode(q.tobytes()).decode(),'gap':[round(float(v),1) for v in json.load(open('robot_curve.json'))['gap']['2025'][:61]],'ver':'2026-12-25 v10'}
 D['hq']=['경기남부' if h=='경기' else h for h in D['hq']]
 open('../../앱v6/data.js','w',encoding='utf-8').write('window.D='+json.dumps(D,ensure_ascii=False,separators=(',',':')))
 print(len(D['st']),len(D['pt']),q.shape,sum(D['special']),D['hq'])

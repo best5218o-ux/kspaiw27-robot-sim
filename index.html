@@ -112,6 +112,18 @@ select{font:inherit;min-height:44px;width:100%;border:1.5px solid var(--edge);bo
  <p id="warn" style="margin:6px 0 0;font-size:14px;color:var(--accent)"></p><div class="bars" id="cmp"></div>
 </div></section>
 
+<section class="sec" id="mixs"><div class="wrap">
+ <h2>임무 비중에 따라 가장 나은 배치</h2>
+ <small>출동 가운데 한 대로 끝나는 임무와 두 대가 동시에 필요한 임무가 각각 몇 %인지 정하면, 다섯 배치안의 도달률(20분과 30분의 평균)을 비중대로 더해 견줍니다. 나머지는 교대 임무입니다.</small>
+ <div class="two"><div>
+  <div class="row"><label for="w1">1대 임무 <output id="w1O"></output></label><input id="w1" type="range" min="0" max="100" step="1" value="80"></div>
+  <div class="row"><label for="w0">동시 임무 <output id="w0O"></output></label><input id="w0" type="range" min="0" max="100" step="1" value="10"></div>
+  <p class="tip" style="font-size:15px">교대 임무 <b id="wrO"></b></p>
+  <p style="margin:10px 0 0;font-size:17px" role="status">가장 나은 배치: <b id="mixBest" style="color:var(--accent)"></b></p>
+  <small id="mixEdge" style="margin-top:6px"></small></div>
+ <div class="bars" id="mixb" style="align-content:start;margin-top:0"></div></div>
+</div></section>
+
 <section class="sec"><div class="wrap">
  <h2>둘째가 늦어도 되는 시간이 두 로봇의 간격을 정합니다</h2>
  <small id="gapNote"></small>
@@ -135,10 +147,11 @@ select{font:inherit;min-height:44px;width:100%;border:1.5px solid var(--edge);bo
   <li><b>주행시간</b>: OpenStreetMap 도로망의 평상시 주행시간(OSRM)입니다. 2024년 화재 출동 기록에서 소방서·안전센터·지역대 가운데 가장 가까운 곳까지의 거리로 묶어 비교하면, 실제 출동부터 도착까지 걸린 시간은 2~3km에서 1.49배, 4~5km에서 1.28배, 8~10km에서 1.13배, 15~20km에서 0.93배, 25km 이상(54건)에서 0.82배였습니다(12개 거리대, 2만 1천여 건). 「실제 출동 속도로 보정」을 켜면 이 비율을 씁니다.</li>
   <li><b>지도 자료 출처</b>: 주행시간과 일부 좌표는 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>(ODbL). 읍면동 좌표는 통계청 통계지리정보서비스(<a href="https://sgis.kostat.go.kr">SGIS</a>)가 공공누리 제1유형으로 개방한 행정동 경계를 <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>가 가공한 자료(CC BY 4.0)의 중심점입니다.</li>
   <li><b>계산 코드와 자료</b>: <a href="https://github.com/best5218o-ux/kspaiw27-robot-sim">GitHub 저장소</a>에서 내려받아 같은 값을 다시 계산할 수 있습니다.</li>
-  <li><b>임무</b>: 첫째 로봇이 기준 시간 안에 닿고, 둘째가 기준 시간과 「첫째 도착 뒤 L분」 가운데 늦은 때까지 닿으면 도달로 셉니다. L이 0분이면 동시 임무, 24분이면 논문의 교대 임무이고, 1대 임무는 둘째를 보지 않습니다. 두 대는 함께 출발하며 서로 다른 거점에서 와도 됩니다. 예를 들면 1대 임무는 정찰, 동시 임무는 탐색과 통신 중계 분담, 교대 임무는 가스 감시처럼 자리를 비울 수 없는 일입니다. 두 대가 동시에 필요한 일이 약 30%보다 적으면 교대 맞춤안의 평균(20·30분)이 동시 맞춤안보다 높습니다.</li>
-  <li><b>배치안</b>: 1대·교대·동시 맞춤안은 임무마다 20분과 30분 안에 닿는 사건 수의 합이 가장 큰 거점을 본부 안 소방서의 모든 조합(같은 소방서에 여러 대 허용)에서 고른 것입니다. 사건순안은 본부마다 사건이 많은 소방서부터 한 대씩 둔 안이고, 혼합안은 본부마다 한 대를 특수대응단에 두고 나머지를 교대 임무에 맞춰 고른 안입니다. 소방서에 특수대응단까지 후보로 넣고 동시 임무에 맞춰 다시 고르면 특수대응단은 울산과 충북에서만 뽑히고, 20분 도달률은 50.1%에서 50.8%가 됩니다. 오른 몫은 거의 울산 온산읍 한 곳(37건)이 20분 기준을 0.6분 넘긴 데서 나오고, 기준을 21분으로 두거나 속도를 보정하면 울산도 소방서가 높아집니다. 그래서 논문은 울산을 예외로 두지 않습니다. 동시 맞춤안의 20분 도달률은 본부별로 12~98%이며 8개 본부가 절반에 못 미칩니다. 동시 맞춤안이 특수대응단안보다 높은 25%p(1대 임무, 20분) 가운데 21%p는 경기남부와 서울 몫이고(경기남부의 6대를 한 소방서에 모아도 전국 41.4%), 대구·울산·전남광주·제주는 특수대응단안이 더 높습니다(1대 임무 20분 기준. 두 대가 필요한 임무의 20분에서는 대구·울산만). 대수는 본부마다 2대이고, 남는 4대는 어느 임무에서든 닿는 사건이 가장 많이 늘어나는 경기남부(사건의 30%)에 두었습니다. 값이 같으면 자료 순서가 앞선 소방서를 골랐습니다. 1대 맞춤안은 똑같이 좋은 배치가 24가지이고, 어느 것을 쓰느냐에 따라 동시 임무 20분 도달률이 12.6~16.9%로 달라집니다. 조건을 바꾸면 배치를 그대로 두고 다시 계산합니다.</li>
+  <li><b>임무</b>: 첫째 로봇이 기준 시간 안에 닿고, 둘째가 기준 시간과 「첫째 도착 뒤 L분」 가운데 늦은 때까지 닿으면 도달로 셉니다. L이 0분이면 동시 임무, 24분이면 논문의 교대 임무이고, 1대 임무는 둘째를 보지 않습니다. 두 대는 함께 출발하며 서로 다른 거점에서 와도 됩니다. 예를 들면 1대 임무는 진입 전 가스 확인과 열화상 수색, 동시 임무는 탐색과 통신 중계 분담, 교대 임무는 가스 감시처럼 자리를 비울 수 없는 일입니다. 소방 로봇을 진입 전 가스 확인과 열화상 수색에 먼저 쓴다는 내용은 <a href="https://www.koreaiin.com/news/1001471">2026년 12월 15일 기사</a>에 있습니다.</li>
+  <li><b>임무 비중</b>: 1대 임무가 73% 이상이면 1대 맞춤안, 동시 임무가 31% 이상이면 동시 맞춤안이 나머지 비중과 관계없이 다섯 안 가운데 가장 높습니다. 그 사이에서는 대체로 교대 맞춤안이 가장 높습니다. 허용 지연을 6~48분으로 바꾸어 교대 맞춤안을 다시 골라도 경계는 70~79%, 31~35%입니다. 평가 연도, 기준 시간(15~30분), 속도 보정을 바꾸거나 건축물 화재, 출동대 3곳 이상 사건으로 재면 68~79%, 29~41%입니다. 지하층 화재만 보면 89%와 19%이고, 기준 시간 45분이나 본부 밖 출동에서도 크게 달라집니다. 기준 시간이 10분이면 1대 임무에서도 사건순안이 가장 높습니다. 비중을 전혀 모를 때 최선의 배치에 뒤지는 폭은 동시 맞춤안이 최대 13.4%p, 1대 맞춤안이 최대 31.0%p입니다. 비중에 직접 맞춰 다시 고른 배치는 이 안들보다 최대 3.3%p 높습니다.</li>
+  <li><b>배치안</b>: 1대·교대·동시 맞춤안은 임무마다 20분과 30분 안에 닿는 사건 수의 합이 가장 큰 거점을 본부 안 소방서의 모든 조합(같은 소방서에 여러 대 허용)에서 고른 것입니다. 사건순안은 본부마다 사건이 많은 소방서부터 한 대씩 둔 안이고, 혼합안은 본부마다 한 대를 특수대응단에 두고 나머지를 교대 임무에 맞춰 고른 안입니다. 소방서에 특수대응단까지 후보로 넣고 동시 임무에 맞춰 다시 고르면 특수대응단은 울산과 충북에서만 뽑히고, 20분 도달률은 50.1%에서 50.8%가 됩니다. 오른 몫은 거의 울산 온산읍 한 곳(37건)이 20분 기준을 0.6분 넘긴 데서 나오고, 기준을 21분으로 두거나 속도를 보정하면 울산도 소방서가 높아집니다. 그래서 논문은 울산을 예외로 두지 않습니다. 1대 임무 20분 도달률은 1대 맞춤안이 본부 18곳 모두에서 특수대응단안보다 낮지 않고(30분은 제주만 낮음), 본부별로 23~100%이며 8개 본부가 절반에 못 미칩니다. 동시 맞춤안은 본부별로 12~98%입니다. 동시 맞춤안이 특수대응단안보다 높은 25%p(1대 임무, 20분) 가운데 21%p는 경기남부와 서울 몫이고(경기남부의 6대를 한 소방서에 모아도 전국 41.4%), 대구·울산·전남광주·제주는 특수대응단안이 더 높습니다(1대 임무 20분 기준. 두 대가 필요한 임무의 20분에서는 대구·울산만). 대수는 본부마다 2대이고, 남는 4대는 어느 임무에서든 닿는 사건이 가장 많이 늘어나는 경기남부(사건의 30%)에 두었습니다. 값이 같으면 자료 순서가 앞선 소방서를 골랐습니다. 1대 맞춤안은 똑같이 좋은 배치가 24가지이고, 어느 것을 쓰느냐에 따라 동시 임무 20분 도달률이 12.6~16.9%로 달라집니다. 조건을 바꾸면 배치를 그대로 두고 다시 계산합니다.</li>
   <li><b>간격</b>: 본부 안에서 가장 가까운 두 로봇의 직선거리이며, 18개 본부의 중앙값입니다. 허용 지연마다 거점을 다시 고르면 모두 다른 소방서에 나눈 배치가 한곳에 2대 이상 묶은 배치를 10분(기준 30분이면 13분)부터 앞섭니다. 평가 연도, 기준 시간, 속도, 대수 배정, 출동 범위를 바꾸면 이 값은 6~14분이고, 교대 임무(24분)의 간격은 11~22km입니다(기본 15km, 속도를 보정하면 22km).</li>
-  <li><b>가정</b>: 소방서에 두더라도 본부 직할로 운용해 본부 안 어디든 나간다고 봅니다(119구조·구급법 시행규칙 제5조에서 직할구조대의 출동구역은 시도 전체). 소방서 관할(가장 가까운 소방서)에만 묶으면 1대 임무 20분 도달률은 동시 맞춤안이 50.1%에서 13.9%로, 1대 맞춤안이 64.7%에서 25.6%로 떨어져 특수대응단안(25.4%)보다 나을 것이 없습니다. 「관할 본부 안으로만 출동」을 끄면 다른 본부 로봇까지 셉니다. 배터리 교체는 넣지 않았습니다. 배치 대상, 기종, 운용 인력은 아직 공개되지 않아 넣지 않았습니다. 충전 시간은 직접 바꿔 볼 수 있습니다.</li>
+  <li><b>가정</b>: 소방서에 두더라도 본부 직할로 운용해 본부 안 어디든 나간다고 봅니다(119구조·구급법 시행규칙 제5조에서 직할구조대의 출동구역은 시도 전체). 소방서 관할(가장 가까운 소방서)에만 묶으면 1대 임무 20분 도달률은 동시 맞춤안이 50.1%에서 13.9%로, 1대 맞춤안이 64.7%에서 25.6%로 떨어져 특수대응단안(25.4%)과 비슷하거나 낮아집니다. 「관할 본부 안으로만 출동」을 끄면 다른 본부 로봇까지 셉니다. 배터리 교체는 넣지 않았습니다. 배치 대상, 기종, 운용 인력은 아직 공개되지 않아 넣지 않았습니다. 충전 시간은 직접 바꿔 볼 수 있습니다.</li>
  </ul>
  <p class="note" id="ver"></p>
 </div></section>
@@ -153,14 +166,14 @@ const TY=['붕괴','누출','폭발','위험물 화재','테러 의심','지하�
 const pad=a=>a.concat(new Array(ns-a.length).fill(0));
 const PLANS={
  A:['특수대응단안',new Array(N0).fill(0).concat(D.special),'시도 특수대응단 20곳과 창원 본부 청사에 모읍니다(강원·전남광주·제주는 두 곳에 나눠 둠).'],
+ S:['1대 맞춤안',pad(D.plans.S),'소방서 40곳에 한 대씩 나눕니다. 알려진 용도인 진입 전 가스 확인과 열화상 수색은 한 대로 하는 임무여서 논문이 먼저 제안하는 안입니다. 두 대가 동시에 필요하면 크게 떨어집니다.'],
+ R:['교대 맞춤안',pad(D.plans.R),'두 로봇을 가까운 소방서에 둡니다. 둘째가 24분까지 늦어도 되는 교대 임무에서 가장 많이 닿고, 1대 임무가 약 70%에 못 미치고 동시 임무가 약 30%를 넘지 않을 때 알맞습니다.'],
+ P:['동시 맞춤안',pad(D.plans.P),'소방서 20곳에 2대씩 둡니다(경기남부는 3곳). 두 대가 동시에 필요한 임무가 약 30%를 넘거나 임무 비중을 전혀 모를 때 알맞습니다. 어느 임무든 도달률이 같습니다.'],
  B:['사건순안',pad(D.plans.B),'본부마다 사건이 많은 소방서부터 한 대씩 둡니다. 사건은 본부 안에서 가장 가까운 소방서에 붙여 셉니다.'],
- P:['동시 맞춤안',pad(D.plans.P),'소방서 20곳에 2대씩 둡니다(경기남부는 3곳). 임무를 모를 때 제안하는 안입니다. 두 대가 동시에 필요해도 도달률이 떨어지지 않습니다.'],
- R:['교대 맞춤안',pad(D.plans.R),'둘째가 24분까지 늦어도 되는 교대 임무에서 가장 많이 닿는 거점입니다. 실제로 늦어도 되는 시간이 18분보다 짧으면 동시 맞춤안보다 낮아집니다.'],
- S:['1대 맞춤안',pad(D.plans.S),'한 대로 끝나는 임무에서 가장 많이 닿는 거점입니다. 두 로봇을 멀리 떼어 놓습니다.'],
- H:['혼합안',pad(D.plans.H),'본부마다 한 대는 특수대응단에 두고, 나머지는 교대 임무에 맞춰 소방서에 둡니다.'],
- D:['대수까지 푼 안',pad(D.plans.D),'참고용입니다. 본부마다 1대만 있어도 된다고 풀고 1대 임무에 가장 좋은 거점을 골랐습니다. 본부 10곳이 1대뿐이라 두 대가 필요한 임무를 할 수 없어 논문의 비교에서는 뺐습니다.']};
+ H:['혼합안(참고)',pad(D.plans.H),'본부마다 한 대는 특수대응단에 두고, 나머지는 교대 임무에 맞춰 소방서에 둡니다. 임무 비중을 어떻게 바꿔도 가장 나은 안이 된 적이 없어(기준 20·30분) 논문에서는 뺐습니다.'],
+ D:['대수까지 푼 안(참고)',pad(D.plans.D),'본부마다 1대만 있어도 된다고 풀고 1대 임무에 가장 좋은 거점을 골랐습니다. 본부 10곳이 1대뿐이라 두 대가 필요한 임무를 할 수 없어 논문의 비교에서는 뺐습니다.']};
 const DEF={tc:20};
-let own='직접 배치',x=PLANS.P[1].slice(),cur='P',ms='one',sp=0,last=null,anim=0,flash=null;
+let own='직접 배치',x=PLANS.S[1].slice(),cur='S',ms='one',sp=0,last=null,anim=0,flash=null;
 // 실제 출동 속도 보정: 계산값에 거리대별 실제/계산 비율(1.49~0.82)을 곱해도 기준 안에 드는 가장 긴 계산값으로 바꾼다. 계산값 30.4분이 넘으면 0.82배로 본다.
 const RX=[3.68, 4.68, 6.18, 7.07, 8.28, 9.37, 10.85, 12.81, 15.14, 18.76, 23.51, 30.43],RY=[1.492, 1.44, 1.284, 1.237, 1.172, 1.14, 1.126, 1.079, 1.014, 0.935, 0.932, 0.821],RN=RX.length,rt=v=>{if(v<=RX[0])return RY[0];for(let k=1;k<RN;k++)if(v<=RX[k])return RY[k-1]+(RY[k]-RY[k-1])*(v-RX[k-1])/(RX[k]-RX[k-1]);return RY[RN-1]};
 const cut=m=>{let z=0;for(let v=0;v<=8400;v++)if(v/60*rt(v/60)<=m+1e-9)z=v;return z};
@@ -220,9 +233,20 @@ function calc(){
  $('planNote').textContent=cur?PLANS[cur][2]+` 거점 ${x.filter(v=>v).length}곳, 본부 안 두 로봇의 간격은 ${Math.round(gap(x))}km(중앙값)입니다.`:`${own==='직접 배치'?'직접 고른':'지금 조건에 맞춰 다시 고른'} 배치입니다(모두 ${n}대).`+(n===40?'':' 다른 안과 비교하려면 40대로 맞추십시오.');
  const base=(c.raw===20||c.raw===30)&&c.same&&!c.ug&&!c.cor&&(ms!=='relay'||c.lag===24)&&c.ty.every(v=>v);$('warn').textContent=!r.sum?'로봇이 나갈 사건을 하나 이상 고르십시오.':base?'':'조건이 바뀌었습니다. 비교하는 안은 처음 고른 배치를 그대로 두고 다시 계산한 값이며, 이 조건에 맞춰 다시 고른 값이 아닙니다.';
  $('mini').innerHTML=`지금 배치 <b>${f1(r.pct)}</b> · 특수대응단에 모으면 ${f1(b1)}`;
- document.querySelectorAll('#plans button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur));document.querySelectorAll('#ms button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===ms));gapDraw();
+ document.querySelectorAll('#plans button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur));document.querySelectorAll('#ms button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===ms));gapDraw();mixDraw();
  draw();side()}
 function setX(j,v){const p0=last.r.pct;x=x.slice();x[j]=Math.max(0,Math.min(3,v));cur=null;own='직접 배치';stop();calc();const s=ST[j],n=x.reduce((a,b)=>a+b,0),dv=last.r.pct-p0;$('tip').textContent=`${HQ[s[0]]} ${nm(j)}: ${x[j]}대 · 전체 ${n}대 · 도달률 ${dv<-.04?'':'+'}${(Math.abs(dv)<.05?0:dv).toFixed(1)}%p`+(Math.abs(dv)<.05?'(이미 다른 로봇이 닿는 곳)':'')+(n===40?'':' · 다른 안과 비교하려면 40대')}
+// 임무 비중: 다섯 안 × 세 임무의 20·30분 평균 도달률을 비중으로 가중평균
+const MK=['A','S','R','P','B'];let mixKey='',mixM=null;
+function mixTab(){const c=q(),lag=+$('lag').value,key=JSON.stringify([c.cor,c.same,c.ug,c.ty,lag]);if(key===mixKey)return mixM;mixKey=key;const d=dem(c),m=[[false,0],[true,lag],[true,0]];
+ return mixM=MK.map(k=>m.map(([two,l])=>[20,30].reduce((s,v)=>s+flow(PLANS[k][1],d,{...c,two,lag:l,tc:c.cor?cut(v):v*60}).pct,0)/2))}
+const mixTop=(M,a,z)=>{let b=0,bv=-1;const pr=[0,1e-9,2e-9,3e-9,0];M.forEach((m,i)=>{const v=(a*m[0]+(100-a-z)*m[1]+z*m[2])/100+pr[i];if(v>bv){bv=v;b=i}});return b};
+function mixDraw(from){let a=+$('w1').value,z=+$('w0').value;if(a+z>100){if(from==='w0'){a=100-z;$('w1').value=a}else{z=100-a;$('w0').value=z}}
+ $('w1O').textContent=a+'%';$('w0O').textContent=z+'%';$('wrO').textContent=(100-a-z)+'%';const M=mixTab(),t=mixTop(M,a,z);
+ if(!M[0].every(Number.isFinite)||!M.some(m=>m[0]>0)){$('mixBest').textContent='–';$('mixEdge').textContent='';$('mixb').innerHTML='';return}
+ $('mixBest').textContent=PLANS[MK[t]][0];$('mixb').innerHTML=M.map((m,i)=>{const v=(a*m[0]+(100-a-z)*m[1]+z*m[2])/100;return `<div class="bar${i===t?' me':''}" data-k="${MK[i]}"><span>${PLANS[MK[i]][0]}<small>거점 ${PLANS[MK[i]][1].filter(v=>v).length}곳</small></span><div class="t"><i style="width:${v.toFixed(1)}%"></i></div><b>${f1(v)}</b></div>`}).join('');
+ const edge=(ax,k)=>{for(let e=0;e<=100;e++){let ok=1;for(let v=e;v<=100&&ok;v++)for(let o=0;o<=100-v&&ok;o++)if(MK[ax?mixTop(M,o,v):mixTop(M,v,o)]!==k)ok=0;if(ok)return e}return null};
+ const e1=edge(0,'S'),e0=edge(1,'P');$('mixEdge').textContent='지금 조건에서 '+(e1===null?'1대 맞춤안이 늘 가장 나은 1대 임무 비중은 없고, ':`1대 임무가 ${e1}% 이상이면 1대 맞춤안이, `)+(e0===null?'동시 맞춤안이 늘 가장 나은 동시 임무 비중도 없습니다.':`동시 임무가 ${e0}% 이상이면 동시 맞춤안이 나머지 비중과 관계없이 가장 낫습니다.`)+' 사건 종류, 속도 보정, 둘째가 늦어도 되는 시간은 위에서 고른 대로 쓰고, 도착 기준 시간 막대는 쓰지 않습니다.'}
 // 허용 지연과 간격
 function gapDraw(){const G=D.gap,X=v=>46+v*9.6,Y=v=>205-v*6.1,L=ms==='relay'?Math.min(60,+$('lag').value):ms==='both'?0:null;
  $('gapc').innerHTML=[0,10,20,30].map(v=>`<line x1="46" x2="622" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="38" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')+[0,10,20,30,40,50,60].map(v=>`<text x="${X(v)}" y="224" text-anchor="middle">${v}</text>`).join('')+`<text x="334" y="245" text-anchor="middle">둘째 로봇이 늦어도 되는 시간(분)</text><text x="46" y="14">간격(km)</text><polyline fill="none" stroke="var(--cov)" stroke-width="3" points="${G.map((v,k)=>X(k)+','+Y(v)).join(' ')}"/>`+(L===null?'':`<circle cx="${X(L)}" cy="${Y(G[L])}" r="7" fill="var(--bg)" stroke="var(--accent)" stroke-width="3"/>`);
@@ -265,11 +289,11 @@ $('stl').onclick=e=>{const b=e.target.closest('button');if(b){R=null;setX(+b.dat
 $('mv').onclick=e=>{const b=e.target.closest('button');if(!b)return;x=x.slice();x[b.dataset.a]--;x[b.dataset.b]++;cur=null;own='직접 배치';R=null;stop();calc();show(0)};
 $('ms').onclick=e=>{const m=e.target.dataset.m;if(!m)return;ms=m;$('ruleMsg').textContent='';calc()};
 $('rule').onclick=()=>{const {c,d}=last,cnt=HQ.map(()=>0);x.forEach((v,j)=>cnt[ST[j][0]]+=v);const p0=flow(x,d,c).pct,y=best(cnt,d,c),p1=flow(y,d,c).pct;if(!(p1>p0+1e-9)){$('tip').textContent=$('ruleMsg').textContent='지금 조건에서 이보다 많이 닿는 배치를 찾지 못했습니다.';return}x=y;cur=null;own='다시 고른 배치';sp=0;R=null;stop();calc();show(0);$('tip').textContent=$('ruleMsg').textContent=`지금 조건에 맞춰 본부마다 다시 골랐습니다. 도달률 ${f1(p0)} → ${f1(p1)}, 두 로봇의 간격 ${Math.round(gap(x))}km`};
-$('hq').onchange=()=>side();$('play').onclick=play;
+$('w1').oninput=()=>mixDraw('w1');$('w0').oninput=()=>mixDraw('w0');$('hq').onchange=()=>side();$('play').onclick=play;
 $('chg').oninput=()=>{$('chgO').textContent=$('chg').value+'분';R=null;stop();show(0);draw()};
 let tm;const soon=()=>{clearTimeout(tm);tm=setTimeout(()=>{R=null;stop();calc();show(0)},120)};
 document.querySelectorAll('.ctl input').forEach(e=>e.addEventListener('input',soon));
-$('reset').onclick=()=>{$('tip').textContent=TIP;for(const k in DEF)$(k).value=DEF[k];TY.forEach((_,k)=>$('t'+k).checked=true);$('ug').checked=$('cor').checked=false;ms='one';$('same').checked=true;$('chg').value=120;$('lag').value=24;$('chgO').textContent='120분';$('ruleMsg').textContent='';cur='P';sp=0;$('hq').value=HQ.indexOf('강원');x=PLANS.P[1].slice();R=null;stop();calc();show(0)};
+$('reset').onclick=()=>{$('tip').textContent=TIP;for(const k in DEF)$(k).value=DEF[k];TY.forEach((_,k)=>$('t'+k).checked=true);$('ug').checked=$('cor').checked=false;ms='one';$('same').checked=true;$('chg').value=120;$('lag').value=24;$('chgO').textContent='120분';$('ruleMsg').textContent='';cur='S';sp=0;$('w1').value=80;$('w0').value=10;$('hq').value=HQ.indexOf('강원');x=PLANS.S[1].slice();R=null;stop();calc();show(0)};
 const hit=e=>{const b=cv.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;let m=-1,md=e.pointerType==='touch'?22:12;for(let j=0;j<ns;j++){if(j>=N0&&!sp)continue;const D2=Math.hypot(PX(ST[j][3])-X,PY(ST[j][2])-Y);if(D2<md){md=D2;m=j}}return m};
 let lj=-1;cv.addEventListener('click',e=>{const j=hit(e);if(j<0)return;lj=j;$('hq').value=ST[j][0];R=null;setX(j,x[j]>=3?0:x[j]+1);show(0)});
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const j=hit(e);if(j>=0&&j===lj)return;lj=-1;$('tip').textContent=j<0?'지도에서 소방서를 누르면 로봇 대수가 0 → 1 → 2 → 3대로 바뀝니다.':`${HQ[ST[j][0]]} ${nm(j)} · 로봇 ${x[j]}대`});

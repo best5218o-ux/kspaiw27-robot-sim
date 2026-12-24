@@ -17,9 +17,9 @@ for k,v in ug.items():
     if len(m)==0: m=np.where([z.startswith(k) or k.startswith(z) for z in kk])[0]
     if len(m): dU[m]+=v/5*nE[m]/nE[m].sum()
 X=pd.read_csv('special_units.csv'); TS=np.nan_to_num(np.load('tt_special_min.npy'),nan=999)
-Tall=np.vstack([TP,TS]); q=np.clip(np.ceil(np.round(Tall*12,6)),0,65535).astype('<u2'); b=q/12   # 1/12분(5초) 단위 올림
+Tall=np.vstack([TP,TS]); q=np.clip(np.ceil(np.round(Tall*60,6)),0,65535).astype('<u2'); b=q/60   # 1초 단위 올림
 # 30분 경계가 반올림으로 바뀌지 않게 확인
-assert ((q<=360)==(Tall<=30+1e-6)).all() and ((q<=240)==(Tall<=20+1e-6)).all()
+assert ((q<=1800)==(Tall<=30+1e-6)).all() and ((q<=1200)==(Tall<=20+1e-6)).all()
 HQs=list(HQ); Z=np.load('final_plans.npz'); xs=Z['A']
 prov=json.loads(re.search(r'"prov":(\[.*?\])\s*[,}]\s*(?:"|$)',open('../../앱/data.js',encoding='utf-8').read(),re.S).group(1)) if False else None
 src=open('../../앱/data.js',encoding='utf-8').read(); old=json.loads(src[src.index('{'):src.rindex('}')+1]); prov=old['prov']
@@ -31,8 +31,8 @@ QT=Q100.tolist()
 D={'hq':[short(h) for h in HQs],
  'st':[[HQs.index(h),n.replace('소방서',''),round(float(la),4),round(float(lo),4)] for h,n,la,lo in zip(S['본부'],S['소방서'],S['lat'],S['lon'])]+[[HQs.index(h),o,round(la,4),round(lo,4),1] for h,o,la,lo in zip(X['본부'],X['조직'],X['lat'],X['lon'])],
  'pt':[[HQs.index(home[i]),round(float(la),4),round(float(lo),4),*map(int,cnt[i]),round(float(fu[i]),2),round(float(dU[i]),3),nm] for i,(la,lo,nm) in enumerate(zip(np.concatenate([E.lat.values,U.lat.values[A.fu_idx]]),np.concatenate([E.lon.values,U.lon.values[A.fu_idx]]),[f"{g if str(g)!='nan' else s} {e if str(e)!='nan' else ''}".strip() for s,g,e in zip(E['sido'],E['gu'],E['emd'])]+[f"{U['sgg'][i]}(지하·역사)" for i in A.fu_idx]))],
- 'plans':{k:Z[k].tolist() for k in ('B','C','C3','D')},'special':[int(v) for v in xs],
- 'prov':prov,'ev':ev,'Q':QT,'T':base64.b64encode(q.tobytes()).decode(),'ver':'2026-12-24 v5'}
+ 'plans':{'P':np.load('xplus.npy').tolist(),**{k:Z[k].tolist() for k in ('B','C','C3','D')}},'special':[int(v) for v in xs],
+ 'prov':prov,'ev':ev,'Q':QT,'T':base64.b64encode(q.tobytes()).decode(),'ver':'2026-12-24 v6'}
 D['hq']=['경기남부' if h=='경기' else h for h in D['hq']]
-open('../../앱v4/data.js','w',encoding='utf-8').write('window.D='+json.dumps(D,ensure_ascii=False,separators=(',',':')))
+open('../../앱v6/data.js','w',encoding='utf-8').write('window.D='+json.dumps(D,ensure_ascii=False,separators=(',',':')))
 print(len(D['st']),len(D['pt']),q.shape,sum(D['special']),D['hq'])

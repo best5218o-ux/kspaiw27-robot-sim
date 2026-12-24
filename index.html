@@ -79,11 +79,11 @@ select{font:inherit;min-height:44px;width:100%;border:1.5px solid var(--edge);bo
 
 <main><div class="wrap">
  <section aria-label="지도">
-  <canvas id="map" tabindex="0" aria-label="전국 지도. 소방서를 누르면 로봇이 0대, 1대, 2대로 바뀝니다. 아래 본부별 목록에서도 같은 조작을 할 수 있습니다."></canvas>
+  <canvas id="map" tabindex="0" aria-label="전국 지도. 소방서를 누르면 로봇이 0대에서 3대까지 차례로 바뀝니다. 아래 본부별 목록에서도 같은 조작을 할 수 있습니다."></canvas>
   <div class="leg"><span><i style="background:var(--cov)"></i>기준 시간 안에 닿음</span><span><i style="background:var(--un)"></i>닿지 못함</span><span><i style="background:var(--base);border:1px solid #1d1b1b;border-radius:2px"></i>로봇 거점(클수록 여러 대)</span><span><i style="background:transparent;border:1px solid var(--edge);border-radius:0"></i>로봇이 없는 소방서</span></div>
-  <p class="tip" id="tip">지도에서 소방서를 누르면 로봇 대수가 0 → 1 → 2대로 바뀝니다.</p>
+  <p class="tip" id="tip">지도에서 소방서를 누르면 로봇 대수가 0 → 1 → 2 → 3대로 바뀝니다.</p>
   <div class="rep"><h2>2025년을 실제 신고 순서대로 돌려 보기</h2>
-  <small>사건을 신고 시각 순서로 흘려보내고, 기준 시간 안에 닿는 거점 가운데 비어 있는 가장 가까운 로봇을 보냅니다. 로봇이 묶이는 시간은 지하층 화재 6,251건의 출동부터 귀소까지 걸린 시간(평균 92분, 중앙값 62분)에서 뽑습니다. 사건 종류 선택과 관계없이 구조 사건 5,177건 전부를 한 번 돌립니다. 논문 표 1의 마지막 열은 기준 30분, 충전 2시간으로 20번 돌린 평균입니다.</small>
+  <small>사건을 신고 시각 순서로 흘려보내고, 기준 시간 안에 닿는 거점 가운데 비어 있는 가장 가까운 로봇을 보냅니다. 로봇이 묶이는 시간은 2021~2025년 지하층 화재 6,293건의 출동부터 귀소까지 걸린 시간(평균 91분, 중앙값 62분)에서 뽑습니다. 사건 종류 선택과 관계없이 구조 사건 5,177건 전부를 한 번 돌립니다. 논문 표 1의 재생 열은 기준 30분, 충전 2시간으로 20번 돌린 평균입니다.</small>
   <div class="row"><label for="chg">귀소 뒤 충전·정비 시간 <output id="chgO"></output></label><input id="chg" type="range" min="0" max="240" step="30" value="120"></div>
   <div class="play"><button class="go" id="play">재생</button><div><b id="day">1월 1일</b><div class="stk" id="stk" role="img" aria-label="재생 결과 막대"></div></div></div>
   <div class="pk" id="pk"></div></div>
@@ -94,7 +94,7 @@ select{font:inherit;min-height:44px;width:100%;border:1.5px solid var(--edge);bo
    <div class="seg" role="group" aria-label="배치안" id="plans"></div>
    <small id="planNote"></small></div>
   <div class="row"><label for="tc">도착 기준 시간 <output id="tcO"></output></label><input id="tc" type="range" min="10" max="60" step="5" value="20"><small>출동 준비와 로봇을 내리는 시간이 들어 있지 않은 주행시간입니다. 신고 뒤 30분을 목표로 하고 준비에 10분이 걸린다고 보면 20분입니다.</small></div>
-  <div><button id="rule">지금 조건에서 더 나은 배치 찾기</button><small style="margin-top:6px">본부별 대수는 그대로 두고, 본부마다 새로 닿는 사건이 가장 많은 소방서를 차례로 고릅니다. 시간 묶음 네 가지(20·30분, 지금 기준과 그 2/3, 그 1.5배, 지금 기준만)로 골라 보고 지금보다 많이 닿는 배치가 있으면 바꿉니다. 논문의 C는 20분과 30분으로만 고른 안입니다.</small><small id="ruleMsg" role="status" style="color:var(--accent)"></small></div>
+  <div><button id="rule">지금 조건에서 더 나은 배치 찾기</button><small style="margin-top:6px">본부별 대수는 그대로 두고, 본부마다 새로 닿는 사건이 가장 많은 소방서를 차례로 고르는 방법과 첫 소방서 한 곳에 모으는 방법을 함께 시험합니다. 시간 묶음 네 가지(20·30분, 지금 기준과 그 2/3, 그 1.5배, 지금 기준만)로 골라 보고 지금보다 많이 닿는 배치가 있으면 바꿉니다. 논문의 C는 20분과 30분으로만 고른 안입니다.</small><small id="ruleMsg" role="status" style="color:var(--accent)"></small></div>
   <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:15px;padding:0">로봇이 나갈 사건</legend><div class="chks" id="types"></div>
   <div class="chks"><label class="chk"><input type="checkbox" id="ug">지하층에서 시작된 화재 더하기(연 1,263건)</label><label class="chk"><input type="checkbox" id="same">관할 본부 안으로만 출동</label><label class="chk"><input type="checkbox" id="two">두 대가 함께 닿아야 도달로 셈</label><label class="chk"><input type="checkbox" id="cor">실제 출동 속도로 보정</label></div></fieldset>
   <button id="reset">처음 조건으로</button>
@@ -121,10 +121,10 @@ select{font:inherit;min-height:44px;width:100%;border:1.5px solid var(--edge);bo
   <li><b>사건</b>: <a href="https://www.data.go.kr/data/15062386/fileData.do">소방청 구조활동현황</a> 2025년 613,150행에서 붕괴·누출·폭발·위험물 화재·테러 가운데 4족보행로봇 임무에 맞는 유형을 고르고, 출동대마다 한 행인 기록 6,288행을 같은 장소·신고시각끼리 묶은 5,177건입니다. 지하철역·지하상가·터널 화재(<a href="https://www.data.go.kr/data/15044003/fileData.do">화재발생 정보</a>, 연 30건)를 더했습니다.</li>
   <li><b>지하층 화재</b>: <a href="https://www.data.go.kr/data/15155635/fileData.do">소방청 화재정보</a> 2021~2025년 6,313건을 시군구별로 읍면동 구조 사건 수에 비례해 나눴습니다.</li>
   <li><b>거점</b>: 전국 소방서 242곳(<a href="https://www.data.go.kr/data/15048243/fileData.do">시도 소방서 현황</a>). 시도 특수대응단 19곳은 공개 주소와 지도 등록 위치이며 충북·세종·제주는 동 단위, 창원은 본부 청사입니다. 119구조대가 소방서와 떨어져 있는 곳은 구분하지 못했습니다.</li>
-  <li><b>주행시간</b>: OpenStreetMap 도로망의 평상시 주행시간(OSRM)입니다. 2024년 화재 출동 기록과 같은 거리에서 비교하면 실제 시간은 4~5km에서 1.18배, 12~15km에서 0.75배였습니다. 15km가 넘는 거리는 확인하지 못해, 「실제 출동 속도로 보정」을 켜면 0.75배로 가정합니다.</li>
+  <li><b>주행시간</b>: OpenStreetMap 도로망의 평상시 주행시간(OSRM)입니다. 2024년 화재 출동 기록에서 소방서·안전센터·지역대 가운데 가장 가까운 곳까지의 거리로 묶어 비교하면, 실제 출동부터 도착까지 걸린 시간은 4~5km에서 1.32배, 8~10km에서 1.13배, 15~20km에서 0.93배, 25km 이상에서 0.82배였습니다(12개 거리대, 2만 1천여 건). 「실제 출동 속도로 보정」을 켜면 이 비율을 씁니다.</li>
   <li><b>지도 자료 출처</b>: 주행시간과 일부 좌표는 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>(ODbL). 읍면동 좌표는 통계청 통계지리정보서비스(<a href="https://sgis.kostat.go.kr">SGIS</a>)가 공공누리 제1유형으로 개방한 행정동 경계를 <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>가 가공한 자료(CC BY 4.0)의 중심점입니다.</li>
   <li><b>계산 코드와 자료</b>: <a href="https://github.com/best5218o-ux/kspaiw27-robot-sim">GitHub 저장소</a>에서 내려받아 같은 값을 다시 계산할 수 있습니다.</li>
-  <li><b>배치안</b>: C와 C+는 본부마다 주행 20분과 30분 안에 새로 닿는 관할 사건 수의 합이 가장 큰 소방서를 차례로 골랐습니다. D는 같은 두 기준에 로봇이 나가 있을 확률 10%를 넣은 기대커버리지 모형(MEXCLP)으로 골랐습니다. 모두 관할 본부의 사건만 보고 골랐습니다. 조건을 바꾸면 배치를 그대로 두고 다시 계산합니다.</li>
+  <li><b>배치안</b>: A+는 C의 첫 소방서 한 곳에 그 본부 로봇을 모두 모은 안입니다. C와 C+는 본부마다 주행 20분과 30분 안에 새로 닿는 관할 사건 수의 합이 가장 큰 소방서를 차례로 골랐습니다. D는 같은 두 기준에 로봇이 나가 있을 확률 10%를 넣은 기대커버리지 모형(MEXCLP)으로 골랐습니다. 모두 관할 본부의 사건만 보고 골랐습니다. 조건을 바꾸면 배치를 그대로 두고 다시 계산합니다.</li>
   <li><b>가정</b>: 사건마다 한 대를 보내고, 소방서에 둔 로봇이 소방서 관할 밖까지 나간다고 봅니다. 배치 대상, 기종, 운용 인력은 아직 공개되지 않아 넣지 않았습니다. 충전 시간은 직접 바꿔 볼 수 있습니다.</li>
  </ul>
  <p class="note" id="ver"></p>
@@ -135,21 +135,22 @@ select{font:inherit;min-height:44px;width:100%;border:1.5px solid var(--edge);bo
 {
 const D=window.D,$=i=>document.getElementById(i),ST=D.st,PT=D.pt,ns=ST.length,np=PT.length,HQ=D.hq,EPS=1e-9;
 const N0=ST.findIndex(s=>s[4]); // 특수대응단 시작 번호
-const bin=atob(D.T),T=new Uint16Array(bin.length/2);for(let i=0;i<T.length;i++)T[i]=bin.charCodeAt(2*i)|bin.charCodeAt(2*i+1)<<8; // 1/12분(5초) 단위
+const bin=atob(D.T),T=new Uint16Array(bin.length/2);for(let i=0;i<T.length;i++)T[i]=bin.charCodeAt(2*i)|bin.charCodeAt(2*i+1)<<8; // 1초 단위
 const TY=['붕괴','누출','폭발','위험물 화재','테러 의심','지하철역·터널 화재'];
 const pad=a=>a.concat(new Array(ns-a.length).fill(0));
 const PLANS={
  A:['A 특수대응단에 모음',new Array(N0).fill(0).concat(D.special),'본부마다 2대(사건이 많은 4개 본부는 3대)를 시도 특수대응단 19곳에 둡니다(창원은 본부 청사).'],
+ P:['A+ 본부별 소방서 한 곳',pad(D.plans.P),'본부의 로봇을 모두 한 소방서에 모읍니다. 그 소방서는 C에서 가장 먼저 고른 곳, 곧 20분과 30분 안에 닿는 관할 사건이 가장 많은 곳입니다. 거점은 18곳이고, 두 대가 함께 가야 하는 임무에 제안하는 안입니다.'],
  B:['B 사건 많은 소방서',pad(D.plans.B),'A와 같은 대수를 본부마다 관할 사건이 많은 소방서부터 한 대씩 둡니다.'],
- C:['C 차례로 고르기',pad(D.plans.C),'A와 같은 대수를 두고, 본부마다 20분과 30분 안에 새로 닿는 사건이 가장 많은 소방서를 차례로 고릅니다. 논문에서 제안하는 안입니다.'],
+ C:['C 차례로 고르기',pad(D.plans.C),'A와 같은 대수를 두고, 본부마다 20분과 30분 안에 새로 닿는 사건이 가장 많은 소방서를 차례로 고릅니다. 한 대로 끝나는 임무에 제안하는 안입니다.'],
  C3:['C+ 3대 옮기기',pad(D.plans.C3),'C에서 마지막 한 대의 몫이 가장 작은 대전·세종·창원의 1대씩을 경기남부로 옮깁니다.'],
  D:['D 전국 재배분',pad(D.plans.D),'본부마다 최소 1대를 두고 본부별 대수까지 최적화 모형으로 고릅니다. 전북, 충북, 제주 등은 도달률이 떨어집니다.']};
 const DEF={tc:20};
 let own='직접 배치',x=PLANS.C[1].slice(),cur='C',sp=0,last=null,anim=0,flash=null;
-// 실제 출동 속도 보정: 계산값에 거리대별 실제/계산 비율(1.18~0.75)을 곱해도 기준 안에 드는 가장 긴 계산값으로 바꾼다. 계산값 15.6분이 넘으면 0.75배로 본다.
-const RX=[6.35,7.6,8.5,9.5,11.1,13.2,15.6],RY=[1.18,1.13,1.07,1.05,.95,.87,.75],rt=v=>{if(v<=RX[0])return RY[0];for(let k=1;k<7;k++)if(v<=RX[k])return RY[k-1]+(RY[k]-RY[k-1])*(v-RX[k-1])/(RX[k]-RX[k-1]);return RY[6]};
-const cut=m=>{let z=0;for(let v=0;v<=1440;v++)if(v/12*rt(v/12)<=m+1e-9)z=v;return z};
-const q=()=>({raw:+$('tc').value,two:$('two').checked,cor:$('cor').checked,tc:$('cor').checked?cut(+$('tc').value):+$('tc').value*12,same:$('same').checked,ug:$('ug').checked,ty:TY.map((_,k)=>$('t'+k).checked)});
+// 실제 출동 속도 보정: 계산값에 거리대별 실제/계산 비율(1.50~0.82)을 곱해도 기준 안에 드는 가장 긴 계산값으로 바꾼다. 계산값 30.6분이 넘으면 0.82배로 본다.
+const RX=[3.66, 4.8, 6.0, 7.12, 8.25, 9.37, 10.85, 12.82, 15.16, 18.8, 23.53, 30.58],RY=[1.499, 1.404, 1.323, 1.227, 1.177, 1.14, 1.125, 1.078, 1.013, 0.933, 0.931, 0.817],RN=RX.length,rt=v=>{if(v<=RX[0])return RY[0];for(let k=1;k<RN;k++)if(v<=RX[k])return RY[k-1]+(RY[k]-RY[k-1])*(v-RX[k-1])/(RX[k]-RX[k-1]);return RY[RN-1]};
+const cut=m=>{let z=0;for(let v=0;v<=8400;v++)if(v/60*rt(v/60)<=m+1e-9)z=v;return z};
+const q=()=>({raw:+$('tc').value,two:$('two').checked,cor:$('cor').checked,tc:$('cor').checked?cut(+$('tc').value):+$('tc').value*60,same:$('same').checked,ug:$('ug').checked,ty:TY.map((_,k)=>$('t'+k).checked)});
 const dem=c=>PT.map(p=>{let s=0;for(let k=0;k<6;k++)if(c.ty[k])s+=p[3+k];return s+(c.ug?p[9]:0)});
 const ok=(j,i,c)=>T[j*np+i]<=c.tc&&(!c.same||ST[j][0]===PT[i][0]);
 // 도달 사건 수: 기준 시간 안에 닿는 거점이 하나라도 있는 사건
@@ -162,6 +163,8 @@ function rule(cnt,d,cc){const y=new Array(ns).fill(0);
   for(let z=0;z<cnt[h];z++){let m=-1,b=-1;for(const j of js){if(y[j]>=2)continue;let v=0;cc.forEach((t,k)=>{for(let i=0;i<np;i++)if(L[k][i]&&T[j*np+i]<=t)v+=L[k][i]});if(v>b+1e-9){b=v;m=j}}
    if(m<0)break;y[m]++;cc.forEach((t,k)=>{for(let i=0;i<np;i++)if(T[m*np+i]<=t)L[k][i]=0})}}
  return y}
+// 본부마다 한 곳에 모으기: 규칙이 가장 먼저 고르는 소방서에 그 본부 로봇을 모두 둔다
+function pool(cnt,d,cc){const y=rule(cnt.map(v=>v?1:0),d,cc);for(let j=0;j<N0;j++)if(y[j])y[j]=cnt[ST[j][0]];return y}
 // 화면
 const cv=$('map'),g=cv.getContext('2d'),lon0=125,lon1=130,lat0=33.05,lat1=38.7;let sc=1,Wd=500,Ht=581;
 const PX=v=>(v-lon0)/(lon1-lon0)*Wd,PY=v=>Ht-(v-lat0)/(lat1-lat0)*Ht;
@@ -191,11 +194,11 @@ function calc(){
  $('cmp').innerHTML=rows.map(([l,v,m])=>`<div class="bar${m?' me':''}"><span>${l}</span><div class="t"><i style="width:${v.toFixed(1)}%"></i></div><b>${f1(v)}</b></div>`).join('');
  $('cmpNote').textContent=`${c.raw}분 안에 ${c.two?'두 대가 함께 ':''}닿는 비율 · 전체 연 ${Math.round(r.sum).toLocaleString()}건 가운데 지금 배치로 닿지 못하는 사건 연 ${Math.round(r.sum-r.f).toLocaleString()}건`;
  $('planNote').textContent=cur?PLANS[cur][2]:`${own==='직접 배치'?'직접 고른':'지금 조건에 맞춰 다시 고른'} 배치입니다(모두 ${n}대).`+(n===40?'':' 다른 안과 비교하려면 40대로 맞추십시오.');
- const base=(c.raw===20||c.raw===30)&&!c.same&&!c.ug&&!c.two&&!c.cor&&c.ty.every(v=>v);$('warn').textContent=!r.sum?'로봇이 나갈 사건을 하나 이상 고르십시오.':base?'':'조건이 바뀌었습니다. A~D는 처음 고른 배치를 그대로 두고 다시 계산한 값이며, 이 조건에 맞춰 다시 고른 값이 아닙니다.';
+ const base=(c.raw===20||c.raw===30)&&!c.same&&!c.ug&&!c.two&&!c.cor&&c.ty.every(v=>v);$('warn').textContent=!r.sum?'로봇이 나갈 사건을 하나 이상 고르십시오.':base?'':'조건이 바뀌었습니다. 비교하는 안은 처음 고른 배치를 그대로 두고 다시 계산한 값이며, 이 조건에 맞춰 다시 고른 값이 아닙니다.';
  $('mini').innerHTML=`지금 배치 <b>${f1(r.pct)}</b> · 특수대응단에 모으면 ${f1(b1)}`;
  document.querySelectorAll('#plans button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur));
  draw();side()}
-function setX(j,v){x=x.slice();x[j]=Math.max(0,Math.min(2,v));cur=null;own='직접 배치';stop();calc();const s=ST[j],n=x.reduce((a,b)=>a+b,0);$('tip').textContent=`${HQ[s[0]]} ${nm(j)}: ${x[j]}대 · 전체 ${n}대`+(n===40?'':' · 다른 안과 비교하려면 40대')}
+function setX(j,v){x=x.slice();x[j]=Math.max(0,Math.min(3,v));cur=null;own='직접 배치';stop();calc();const s=ST[j],n=x.reduce((a,b)=>a+b,0);$('tip').textContent=`${HQ[s[0]]} ${nm(j)}: ${x[j]}대 · 전체 ${n}대`+(n===40?'':' · 다른 안과 비교하려면 40대')}
 const nm=j=>ST[j][4]?ST[j][1]:ST[j][1]+'소방서';
 function side(){
  const h=+$('hq').value,{c,d,r}=last,js=[];for(let j=0;j<ns;j++)if(ST[j][0]===h&&(j<N0||sp))js.push(j);
@@ -232,19 +235,19 @@ const TIP=$('tip').textContent;
 $('plans').onclick=e=>{const k=e.target.dataset.k;if(!k)return;cur=k;sp=k==='A';x=PLANS[k][1].slice();$('tip').textContent=TIP;R=null;stop();calc();show(0)};
 $('stl').onclick=e=>{const b=e.target.closest('button');if(b){R=null;setX(+b.dataset.j,x[b.dataset.j]+ +b.dataset.v);show(0)}};
 $('mv').onclick=e=>{const b=e.target.closest('button');if(!b)return;x=x.slice();x[b.dataset.a]--;x[b.dataset.b]++;cur=null;own='직접 배치';R=null;stop();calc();show(0)};
-$('rule').onclick=()=>{const {c,d}=last,cnt=HQ.map(()=>0);x.forEach((v,j)=>cnt[ST[j][0]]+=v);let b=flow(x,d,c).pct,hit=0;for(const cc of [[240,360],[c.tc,Math.round(c.tc*2/3)],[c.tc,Math.round(c.tc*1.5)],[c.tc]]){const y=rule(cnt,d,cc),v=flow(y,d,c).pct;if(v>b+1e-9){b=v;x=y;hit=1}}if(!hit){$('tip').textContent=$('ruleMsg').textContent='지금 배치보다 많이 닿는 배치를 찾지 못해 그대로 두었습니다.';return}cur=null;own='다시 고른 배치';sp=0;R=null;stop();calc();show(0);$('tip').textContent=$('ruleMsg').textContent='지금 조건에 맞춰 본부마다 다시 골랐습니다.'};
+$('rule').onclick=()=>{const {c,d}=last,cnt=HQ.map(()=>0);x.forEach((v,j)=>cnt[ST[j][0]]+=v);let b=flow(x,d,c).pct,hit=0;for(const cc of [[1200,1800],[c.tc,Math.round(c.tc*2/3)],[c.tc,Math.round(c.tc*1.5)],[c.tc]]){for(const y of [rule(cnt,d,cc),pool(cnt,d,cc)]){const v=flow(y,d,c).pct;if(v>b+1e-9){b=v;x=y;hit=1}}}if(!hit){$('tip').textContent=$('ruleMsg').textContent='지금 배치보다 많이 닿는 배치를 찾지 못해 그대로 두었습니다.';return}cur=null;own='다시 고른 배치';sp=0;R=null;stop();calc();show(0);$('tip').textContent=$('ruleMsg').textContent='지금 조건에 맞춰 본부마다 다시 골랐습니다.'};
 $('hq').onchange=()=>side();$('play').onclick=play;
 $('chg').oninput=()=>{$('chgO').textContent=$('chg').value+'분';R=null;stop();show(0);draw()};
 let tm;const soon=()=>{clearTimeout(tm);tm=setTimeout(()=>{R=null;stop();calc();show(0)},120)};
 document.querySelectorAll('.ctl input').forEach(e=>e.addEventListener('input',soon));
 $('reset').onclick=()=>{$('tip').textContent=TIP;for(const k in DEF)$(k).value=DEF[k];TY.forEach((_,k)=>$('t'+k).checked=true);$('ug').checked=$('same').checked=$('two').checked=$('cor').checked=false;$('chg').value=120;$('chgO').textContent='120분';$('ruleMsg').textContent='';cur='C';sp=0;$('hq').value=HQ.indexOf('강원');x=PLANS.C[1].slice();R=null;stop();calc();show(0)};
 const hit=e=>{const b=cv.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;let m=-1,md=e.pointerType==='touch'?22:12;for(let j=0;j<ns;j++){if(j>=N0&&!sp)continue;const D2=Math.hypot(PX(ST[j][3])-X,PY(ST[j][2])-Y);if(D2<md){md=D2;m=j}}return m};
-cv.addEventListener('click',e=>{const j=hit(e);if(j<0)return;$('hq').value=ST[j][0];R=null;setX(j,x[j]>=2?0:x[j]+1);show(0)});
-cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const j=hit(e);$('tip').textContent=j<0?'지도에서 소방서를 누르면 로봇 대수가 0 → 1 → 2대로 바뀝니다.':`${HQ[ST[j][0]]} ${nm(j)} · 로봇 ${x[j]}대`});
+cv.addEventListener('click',e=>{const j=hit(e);if(j<0)return;$('hq').value=ST[j][0];R=null;setX(j,x[j]>=3?0:x[j]+1);show(0)});
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const j=hit(e);$('tip').textContent=j<0?'지도에서 소방서를 누르면 로봇 대수가 0 → 1 → 2 → 3대로 바뀝니다.':`${HQ[ST[j][0]]} ${nm(j)} · 로봇 ${x[j]}대`});
 addEventListener('resize',()=>{size();draw()});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
 $('ver').textContent='자료 기준 2026년 12월 24일 · 배치 가능 대수와 임무는 확정된 정부 계획이 아니라 공개 자료에 따른 연구용 가정입니다.';
 $('chgO').textContent='120분';size();calc();show(0);
-window.__t={flow,rule,q,dem,PLANS,mk,EV,ST,HQ,get x(){return x}};
+window.__t={flow,rule,pool,q,dem,PLANS,mk,EV,ST,HQ,get x(){return x}};
 }
 </script>
 </body>

@@ -2,7 +2,7 @@
 
 2025년 구조활동 기록과 도로 주행시간으로 소방 4족보행로봇 40대의 거점 안을 비교한 연구의 코드와 자료입니다.
 
-- 시뮬레이터: `index.html` (브라우저에서 바로 열림, 서버 필요 없음)
+- 시뮬레이터: https://best5218o-ux.github.io/kspaiw27-robot-sim/ (내려받아 `index.html`을 열어도 됨)
 - 다시 계산하기: `calc/raw/15062386.csv` 에 원자료를 두고 `cd calc && python3 final.py`
 - 결과: `calc/final.json`(표 1, 조건별 결과, 반분 200회, 두 대 이상, 소방서 관할만, 식 (1) 목적값), `calc/final_plans.npz`(배치안. A B C, O=본부별 대수 고정 최적해, C3=논문의 C+, D)
 - 필요한 것: Python 3, numpy, pandas, scipy(HiGHS), shapely(좌표 점검에만)

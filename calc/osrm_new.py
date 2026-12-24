@@ -1,4 +1,4 @@
-"""새 읍면동 지점(2023·2024) × 소방서 242곳·특수대응단 19곳 도로 주행시간"""
+"""새 읍면동 지점(2023·2024) × 소방서 242곳·특수대응단 21곳 도로 주행시간"""
 import numpy as np,pandas as pd,json,subprocess,time,os
 while not os.path.exists('emd_new.csv'): time.sleep(5)
 time.sleep(2); E=pd.read_csv('emd_new.csv'); S=pd.read_csv('stations.csv'); A=pd.read_csv('special_units.csv'); src=np.vstack([d[['lat','lon']].values for d in (S,A)]); ok=np.where(E.lat.notna())[0]; D=np.full((len(src),len(E)),np.nan)

@@ -25,6 +25,27 @@ def rep2(k,ch=120,runs=20,cut=30,need=2):
                 for j,z in fr: busy[j][z]=t+tau[m]+ch
     return 100*ok/n
 W['재생 2대+충전 2h']={p:r1(rep2(p)) for p in KS}; print('재생 2대',W['재생 2대+충전 2h'])
+# 교대: 첫 로봇이 c분 안에 닿고, 둘째 로봇은 첫 로봇이 닿은 뒤 L분(배터리로 움직이는 시간) 안에 닿으면 된다. L=0 이면 둘 다 c분 안(동시)
+def relay(k,c,L=48,d=dP,f=None,own_=False):
+    x,T,h=PL[k]; x=np.asarray(x); T=np.asarray(T) if f is None else f(T); js=np.repeat(np.arange(len(x)),x); R=T[js]
+    if own_: R=np.where(np.array(list(hq_of if h is None else h),dtype=object)[js][:,None]==home[None,:],R,9e9)
+    s_=np.sort(R,axis=0)[:2]; ok=(s_[0]<=c)&(s_[1]<=np.maximum(c,s_[0]+L)); return 100*d[ok].sum()/d.sum()
+Y={}
+for c in (10,15,20,25,30,45): Y[f'{c}분']={p:r1(relay(p,c)) for p in KS}
+for c in (20,30):
+    Y[f'속도 보정 {c}분']={p:r1(relay(p,c,f=corr)) for p in KS}; Y[f'본부 안 {c}분']={p:r1(relay(p,c,own_=True)) for p in KS}
+    for n,d in (('뺀 사건만',dv(exc)),('건축·구조물 화재만',dv(bf)),('지하층 화재만',dU)): Y[f'{n} {c}분']={p:r1(relay(p,c,d=d)) for p in KS}
+    for L in (0,10,20,30,40,60,90): Y[f'{c}분, 한도 {L}분']={p:r1(relay(p,c,L)) for p in KS}
+    lo=next(L for L in np.arange(0,49,.5) if relay('C',c,L)>relay('P',c,L)); Y[f'{c}분에서 C가 A+를 넘는 한도(분)']=float(lo); Y[f'{c}분에서 B가 A+를 넘는 한도(분)']=float(next(L for L in np.arange(0,49,.5) if relay('B',c,L)>relay('P',c,L)))
+for k,v in Y.items(): print('교대',k,v)
+W['교대 48분']=Y
+# 소방서 관할만(모두 소방서 소속) 30분: A+ 도 같은 조건
+near=np.empty(P,int)
+for h in HQ: js=np.where(hq_of==h)[0]; ii=np.where(home==h)[0]; near[ii]=js[np.argmin(TP[np.ix_(js,ii)],axis=0)]
+W['소방서 관할만 30분']={p:r1(100*dP[(np.asarray(PL[p][0])[near]>0)&(TP[near,np.arange(P)]<=30)].sum()/dP.sum()) for p in ('P','B','C','D')}; print(W['소방서 관할만 30분'])
+# 표 1과 같은 잣대(어느 본부 로봇이든, 20·30분 평균)로 본부별 대수를 고정한 최적해
+xo2,g2=mex2(dP,alloc=al,same=False,q=0.0,K=1,tl=300); m2=lambda x:(static(x,dP,None,False,20)+static(x,dP,None,False,30))/2
+W['표 1 잣대 최적해']={'최적 20/30':[r1(static(xo2,dP,None,False,c)) for c in (20,30)],'C/최적':r1(100*m2(xr)/m2(xo2)),'B/최적':r1(100*m2(xb)/m2(xo2)),'gap':g2}; print(W['표 1 잣대 최적해'])
 # 두 대가 필요한 사건 비율 s 에서 기대 도달률 (1-s)·1대 + s·2대
 B={}
 for c in (20,30):

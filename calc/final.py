@@ -13,7 +13,13 @@ def rule(d,al,cuts=(20,30)):
             L=[l*(TP[j]>c) for c,l in zip(cuts,L)]
     return x,order
 def special(al):
-    x=np.array([al[h] for h in hs]); jn=np.where(hs=='전남광주통합특별시소방본부')[0]; n=al['전남광주통합특별시소방본부']; x[jn[0]]=n//2; x[jn[1]]=n-n//2; return x
+    """본부 대수를 특수대응단에 둔다. 두 곳인 본부(강원·전남광주·제주)는 나눠 두고, 홀수면 둘째 곳에 한 대 더"""
+    x=np.zeros(len(hs),int)
+    for h in HQ:
+        j=np.where(hs==h)[0]; n=al[h]
+        if len(j)==1: x[j[0]]=n
+        else: x[j[0]]=n//2; x[j[1]]=n-n//2
+    return x
 xb,al=b1rule(dP); xs=special(al); xr,od=rule(dP,al); save('alloc',al); save('rule_order',od)
 def pooled(d,al):
     r_,o_=rule(d,al); f_={}; x=np.zeros(ns,int)
@@ -47,7 +53,7 @@ for _ in range(2000):
     for c in (20,30): R1[c].append(static(y,dP,None,False,c)); R2[c].append(static(x,dP,None,False,c))
 save('random',{'한 곳':{c:[r1(np.mean(v)),r1(np.percentile(v,5)),r1(np.percentile(v,95))] for c,v in R1.items()},'나눔':{c:[r1(np.mean(v)),r1(np.percentile(v,5)),r1(np.percentile(v,95))] for c,v in R2.items()}})
 save('hq20',{h[:4]:{k:r1(hqcov(np.asarray(PL[k][0]),h,20)) for k in ('P','B','C','C3','D')} for h in HQ})
-save('A+국가 10',{c:r1(static(np.r_[xs,np.ones(10)],dP,np.vstack([TS,TN[:10]]),False,c)) for c in (20,30)}); save('A+14',{c:r1(static(np.r_[xs,np.ones(14)],dP,np.vstack([TS,TN]),False,c)) for c in (20,30)}); save('국가 10곳만',{c:r1(static(np.ones(10),dP,TN[:10],False,c)) for c in (20,30)})
+save('A+국가 10',{c:r1(static(np.r_[xs,np.ones(10)],dP,np.vstack([TS,TN[:10]]),False,c)) for c in (20,30)}); save('A+국가 10·제주 2',{c:r1(static(np.r_[xs,np.ones(12)],dP,np.vstack([TS,TN[:10],TN[12:]]),False,c)) for c in (20,30)}); save('국가 10곳만',{c:r1(static(np.ones(10),dP,TN[:10],False,c)) for c in (20,30)})
 # 고정 배치 조건 점검
 q=A.qn; raw=pd.read_csv('raw/15062386.csv',encoding='cp949',dtype=str); K=['발생장소_시','발생장소_구','발생장소_동','신고년월일','신고시각']; raw['id']=raw.groupby(K,dropna=False).ngroup()
 nt=q.merge(raw.groupby(K,dropna=False).size().rename('nt').reset_index(),on=K,how='left')['nt'].values

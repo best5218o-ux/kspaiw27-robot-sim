@@ -31,8 +31,11 @@ def alloc(d):
     return a
 def cov(x,d,T,c,m=1): return 100*d[((T<=c)*np.asarray(x)[:,None]).sum(0)>=m].sum()/d.sum()
 
+def relay(x,d,T,c,L=48):
+    js=np.repeat(np.arange(len(x)),np.asarray(x)); s_=np.sort(T[js],axis=0)[:2]; return 100*d[(s_[0]<=c)&(s_[1]<=np.maximum(c,s_[0]+L))].sum()/d.sum()
 def score(PL,d):
     o={}
+    for c in (20,30): o[f'교대 {c}분']={k:r1(relay(x,d,T,c)) for k,(x,T) in PL.items()}
     for m in (1,2):
         for c in (20,30): o[f'{m}대 {c}분']={k:r1(cov(x,d,T,c,m)) for k,(x,T) in PL.items()}
     return o

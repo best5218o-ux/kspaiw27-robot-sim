@@ -123,6 +123,7 @@ select{font:inherit;min-height:44px;width:100%;border:1.5px solid var(--edge);bo
   <li><b>거점</b>: 전국 소방서 242곳(<a href="https://www.data.go.kr/data/15048243/fileData.do">시도 소방서 현황</a>). 시도 특수대응단 19곳은 공개 주소와 지도 등록 위치이며 충북·세종·제주는 동 단위, 창원은 본부 청사입니다. 119구조대가 소방서와 떨어져 있는 곳은 구분하지 못했습니다.</li>
   <li><b>주행시간</b>: OpenStreetMap 도로망의 평상시 주행시간(OSRM)입니다. 2024년 화재 출동 기록과 같은 거리에서 비교하면 실제 시간은 4~5km에서 1.18배, 12~15km에서 0.75배였습니다. 15km가 넘는 거리는 확인하지 못해, 「실제 출동 속도로 보정」을 켜면 0.75배로 가정합니다.</li>
   <li><b>지도 자료 출처</b>: 주행시간과 일부 좌표는 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>(ODbL). 읍면동 좌표는 통계청 통계지리정보서비스(<a href="https://sgis.kostat.go.kr">SGIS</a>)가 공공누리 제1유형으로 개방한 행정동 경계를 <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>가 가공한 자료(CC BY 4.0)의 중심점입니다.</li>
+  <li><b>계산 코드와 자료</b>: <a href="https://github.com/best5218o-ux/kspaiw27-robot-sim">GitHub 저장소</a>에서 내려받아 같은 값을 다시 계산할 수 있습니다.</li>
   <li><b>배치안</b>: C와 C+는 본부마다 주행 20분과 30분 안에 새로 닿는 관할 사건 수의 합이 가장 큰 소방서를 차례로 골랐습니다. D는 같은 두 기준에 로봇이 나가 있을 확률 10%를 넣은 기대커버리지 모형(MEXCLP)으로 골랐습니다. 모두 관할 본부의 사건만 보고 골랐습니다. 조건을 바꾸면 배치를 그대로 두고 다시 계산합니다.</li>
   <li><b>가정</b>: 사건마다 한 대를 보내고, 소방서에 둔 로봇이 소방서 관할 밖까지 나간다고 봅니다. 배치 대상, 기종, 운용 인력은 아직 공개되지 않아 넣지 않았습니다. 충전 시간은 직접 바꿔 볼 수 있습니다.</li>
  </ul>

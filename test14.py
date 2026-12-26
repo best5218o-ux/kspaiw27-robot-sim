@@ -8,9 +8,9 @@ def ok(name,c):
 with sync_playwright() as p:
     px=os.environ.get('HTTPS_PROXY'); b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--enable-unsafe-swiftshader'],proxy={'server':px,'bypass':'127.0.0.1'} if px else None)
     g=b.new_context(viewport={'width':1280,'height':760},ignore_https_errors=True).new_page(); g.set_default_timeout(120000); er=[]; g.on('pageerror',lambda e:er.append(str(e)[:200])); g.goto(U); g.wait_for_function('window.APP&&APP.R'); J=g.evaluate
-    R=J('''K=>{const o={};for(const k of K){const [p,m,b,v]=k.split("|"),z=m==="all"?0:(v==="H"?D.lamH:D.lam)[m][p][b],x=m==="all"?{mode:"fix",lim:1e9}:m==="fix"?{mode:"fix",lim:z}:m==="two"?{mode:"two",lim:z[0],w:z[1],l2:z[2]}:{mode:m,lam:z};if(v==="v1")Object.assign(x,{q:3,lag:4,rest:0,f:1.2});if(v==="v2")Object.assign(x,{stair:.4,cap:60});if(v==="v3")Object.assign(x,{cap:180});const r=SIM.run(D.plan[p],x);o[k]=[r.h,r.e10,r.go,r.rn,r.drv,r.act]}return o}''',list(C))
+    R=J('''K=>{const o={};for(const k of K){const [p,m,b,v]=k.split("|"),z=m==="all"?0:(v==="H"?D.lamH:D.lam)[m][p][b],x=m==="all"?{mode:"fix",lim:1e9}:m==="fix"?{mode:"fix",lim:z}:m==="two"?{mode:"two",lim:z[0],w:z[1],l2:z[2]}:{mode:m,lam:z};if(v==="v1")Object.assign(x,{q:3,lag:4,rest:0,f:1.2});if(v==="v2")Object.assign(x,{stair:.4,cap:60});if(v==="v3")Object.assign(x,{cap:180});const r=SIM.run(D.plan[p],x);o[k]=[r.h,r.e30,r.go,r.rn,r.drv,r.act]}return o}''',list(C))
     for k in C:
-        for a,c,m in zip(R[k],C[k],('도달','10분내','출동','재판단','주행','활동')): ok(f'{k} {m} {a} {c}',abs(a-c)<=3)
+        for a,c,m in zip(R[k],C[k],('도달','30분내','출동','재판단','주행','활동')): ok(f'{k} {m} {a} {c}',abs(a-c)<=3)
     F=lambda x:[None if (v is None or v!=v) else v for v in x]
     d=J('async a=>{const m=await import("./live.js"),n=x=>x.map(v=>v==null?NaN:v);return[a.x.map((x,i)=>m.first(n(x),a.T[i])),a.x2.map((x,i)=>m.again(n(x),a.h[i]))]}',dict(x=[F(x) for x in A['x']],T=A['T'],x2=[F(x) for x in A['x2']],h=A['h']))
     e1,e2=[[abs(a-b) for a,b in zip(d[i],A[k])] for i,k in ((0,'p'),(1,'p2'))]; ok(f'신고 때 모형 {max(e1):.4f}',max(e1)<.01); ok(f'현장 보고 모형 {max(e2):.4f}, 평균 {sum(e2)/len(e2):.5f}',max(e2)<.03 and sum(e2)/len(e2)<.003); print('모형 차이',max(e1),max(e2))
@@ -23,7 +23,7 @@ with sync_playwright() as p:
     S('#bud',3)
     for l in ('tab','once','two','fix','all','ai'): g.click(f'#lim button[data-l="{l}"]'); ok('방법 '+l,J(f'APP.st.mode==="{l}"&&APP.R.mode==="{"fix" if l=="all" else l}"'))
     h=J('APP.R.act'); g.select_option('#per','all'); ok('전국 합계만 같게',abs(J('APP.R.act')-C['new|ai|20'][5])<3); g.select_option('#per','hq'); ok('본부마다 같게',J('APP.R.act')==h and abs(h-C['new|ai|20|H'][5])<3)
-    q=J('''(()=>{const r=APP.R,f=APP.RS,a=D.hq.map(()=>[0,0]);for(let i=0;i<SIM.N;i++){if(r.hit[i])a[D.ev.h[i]][0]+=r.end[i]-r.ent[i];if(f.hit[i])a[D.ev.h[i]][1]+=f.end[i]-f.ent[i]}return a.map(x=>x[0]/x[1]-1)})()'''); ok(f'18개 본부 모두 증가 {min(q):.3f}~{max(q):.3f}',len(q)==18 and min(q)>.04)
+    q=J('''(()=>{const r=APP.R,f=APP.RS,a=D.hq.map(()=>[0,0]);for(let i=0;i<SIM.N;i++){if(r.hit[i])a[D.ev.h[i]][0]+=r.end[i]-r.ent[i];if(f.hit[i])a[D.ev.h[i]][1]+=f.end[i]-f.ent[i]}return a.map(x=>x[0]/x[1]-1)})()'''); ok(f'18개 본부 모두 증가 {min(q):.3f}~{max(q):.3f}',len(q)==18 and min(q)>.04); q=J('[APP.R.p30,APP.RS.p30]'); ok(f'이른 도달률이 고정 범위와 같음 {q}',abs(q[0]-q[1])<.5)
     for i,v in (('#rest','0'),('#slow','1.5'),('#stair','0.4'),('#bat','60')): h=J('APP.R.h'); S(i,v); ok(f'조건 {i}',J('APP.R.h')!=h)
     ok('같은 이름의 요소 없음',J('[...document.querySelectorAll("[id]")].map(e=>e.id).length==new Set([...document.querySelectorAll("[id]")].map(e=>e.id)).size'))
     S('#rest','120');S('#slow','1');S('#stair','0.1');S('#bat','90'); ok('조건을 되돌림',J('APP.R.h')==C['new|ai|20|H'][0])

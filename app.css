@@ -12,11 +12,11 @@ button:hover{background:#27323a}button[aria-pressed=true],button[aria-selected=t
 #side{position:fixed;top:52px;bottom:72px;left:0;width:320px;background:var(--pn);border-right:1px solid var(--ln);overflow:auto;padding:14px 16px;z-index:3;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
 #side section{padding-block:10px;border-bottom:1px solid var(--ln)}#side section:first-child{padding-top:0}#side section:last-child{border:0}
 #side h2{font-size:14px;font-weight:600;color:var(--sub);margin-bottom:6px}#side select{width:100%}
-.lab{color:var(--sub);font-size:13px}.num{display:flex;align-items:baseline;gap:10px}.num b{font-size:46px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--hit)}.num.s b{font-size:26px;color:var(--ink)}.num span{font-size:14px;color:var(--sub)}
+.lab{color:var(--sub);font-size:13px}.num{display:flex;align-items:baseline;gap:10px}.num b{flex:none;font-size:46px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--hit)}.num.s b{font-size:26px;color:var(--ink)}.num span{font-size:14px;color:var(--sub)}
 .cmp{font-size:13.5px;color:var(--sub);margin-top:4px;font-variant-numeric:tabular-nums}
 .st{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:10px;background:#263038}.st i{display:block;transition:flex-basis .2s}
 .stl{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;margin-top:6px;font-variant-numeric:tabular-nums}.stl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg button{padding:0 6px;font-size:14px}
+.seg{margin-bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg button{padding:0 6px;font-size:14px}
 .rg label{display:flex;justify-content:space-between;font-size:14px}.rg output{color:var(--rob);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--rob);height:28px;margin:0}
 #now em{font-style:normal;color:var(--fire)}#list{display:grid;gap:4px}
 #list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;text-align:left;padding:6px 10px;min-height:0;font-size:13.5px;line-height:1.4}#list small{grid-column:1/-1;color:var(--sub);font-size:12.5px}#list b{font-weight:500;font-variant-numeric:tabular-nums}

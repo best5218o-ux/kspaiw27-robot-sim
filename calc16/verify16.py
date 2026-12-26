@@ -38,7 +38,7 @@ def minutes(i,j,slow=1):
 def simulate(sites,rule,par,setup=5,stair=.1,battery=90,charge=120,slow=1,late=0):
     team={}
     for r,j in enumerate(sites): team.setdefault(D['b']['h'][j],[]).append((r,j))
-    free=[-1e18]*len(sites); q=[(V['t'][i]+V['dep'][i]+late,i,0) for i in range(N)]; heapq.heapify(q); work={}; soon=set(); trips=again=0; road=want=0.
+    free=[-1e18]*len(sites); q=[(V['t'][i]+V['dep'][i]+late,i,0) for i in range(N)]; heapq.heapify(q); work={}; s20=set(); soon=set(); trips=again=0; road=want=0.
     while q:
         now,i,k=heapq.heappop(q); since=now-V['t'][i]; end=min(V['out'][i],2880); up=setup+V['sf'][i]*5.27046/stair/60
         if k and (not V['ok'][i] or end<=since): continue
@@ -58,17 +58,17 @@ def simulate(sites,rule,par,setup=5,stair=.1,battery=90,charge=120,slow=1,late=0
             if rule in('ai','two','rates') and k<P['lc'][i]: heapq.heappush(q,(V['t'][i]+max(max(V['crew'][i],V['dep'][i])+5*(k+1),V['dep'][i]+late),i,k+1))
             continue
         trips+=1; again+=k>0; a=since+m+up
-        if V['ok'][i] and a<end: z=min(end,a+battery); work[i]=z-a; a<=max(V['crew'][i],V['dep'][i])+30 and soon.add(i); free[r]=V['t'][i]+z+m+charge; road+=2*m
+        if V['ok'][i] and a<end: z=min(end,a+battery); work[i]=z-a; a<=max(V['crew'][i],V['dep'][i])+30 and soon.add(i); a<=max(V['crew'][i],V['dep'][i])+20 and s20.add(i); free[r]=V['t'][i]+z+m+charge; road+=2*m
         else: b=min(max(end-since,0),m); free[r]=V['t'][i]+max(end,since)+b; road+=2*b
     ok=[i for i in range(N) if V['ok'][i]]; lg=[i for i in ok if V['out'][i]>=60]; sh=[i for i in ok if V['out'][i]<60]; pc=lambda a:100*sum(i in work for i in a)/len(a)
-    return dict(출동=trips,재판단=again,주행=road/60,활동=sum(work.values())/60,전체=pc(ok),이른=100*len(soon)/len(ok),긴=pc(lg),짧은=pc(sh),예상=want/trips,실제=sum(work.values())/trips)
+    return dict(출동=trips,재판단=again,주행=road/60,활동=sum(work.values())/60,전체=pc(ok),이른=100*len(soon)/len(ok),이십분=100*len(s20)/len(ok),긴=pc(lg),짧은=pc(sh),예상=want/trips,실제=sum(work.values())/trips)
 S=D['plan']; A=D['lam']; AH=D['lamH']; T=O['표']; bad=0; b='20'
 def check(n,w,s,rule,par,**k):
     global bad
     r=simulate(s,rule,par,**k); g=[abs(r['출동']-w['출동'])<=8,abs(r['재판단']-w['재판단'])<=8,abs(r['주행']-w['주행'])<=3,abs(r['활동']-w['활동'])<=3]+[abs(r[m]-w[m])<=.11 for m in ('이른','전체','긴','짧은')]; bad+=not all(g); print(n,{a:round(v,1) for a,v in r.items()},'일치' if all(g) else ('다름',{m:w[m] for m in r if m in w}),flush=True); return r
 print('표 1'); check('특수 고정',T['특수|고정'],S['special'],'fixed',A['fix']['special'][b]); check('기존 고정',T['기존|고정'],S['mclp'],'fixed',A['fix']['mclp'][b]); f=check('제안 고정',T['제안|고정'],S['new'],'fixed',A['fix']['new'][b])
 check('제안 2단계',T['2단계'],S['new'],'two',AH['two']['new'][b]); check('제안 식(1) 비율표',T['표'],S['new'],'rates',AH['tab']['new'][b]); a=check('제안 식(1) AI',T['AI'],S['new'],'ai',AH['ai']['new'][b]); check('제안 식(1) AI 전국',T['전국'],S['new'],'ai',A['ai']['new'][b])
-print(f"식(1) AI가 고정 범위보다 {100*(a['활동']/f['활동']-1):.1f}% 김, 이른 도달률 {f['이른']:.1f}%와 {a['이른']:.1f}%, 보낸 화재의 평균 활동시간 예상 {a['예상']:.1f}분, 실제 {a['실제']:.1f}분")
+print(f"식(1) AI가 고정 범위보다 {100*(a['활동']/f['활동']-1):.1f}% 김, 이른 도달률 {f['이른']:.1f}%와 {a['이른']:.1f}%, 보낸 화재의 평균 활동시간 예상 {a['예상']:.1f}분, 실제 {a['실제']:.1f}분, 20분 안 도달률 {f['이십분']:.1f}%와 {a['이십분']:.1f}%")
 print('본문'); check('한 번만 판단',T['한번'],S['new'],'once',AH['once']['new'][b]); check('모두 보냄',T['모두'],S['new'],'fixed',1e9)
 for m in O['예산']:
     check(f'하루 {m}분 고정',O['예산'][m]['고정'],S['new'],'fixed',A['fix']['new'][m]); check(f'하루 {m}분 2단계',O['예산'][m]['2단계'],S['new'],'two',AH['two']['new'][m]); check(f'하루 {m}분 AI',O['예산'][m]['AI'],S['new'],'ai',AH['ai']['new'][m])

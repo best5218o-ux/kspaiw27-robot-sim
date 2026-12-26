@@ -122,7 +122,7 @@ $('#play').onclick=()=>play(!st.on);$('#seek').oninput=e=>{st.t=+e.target.value;
 $('#plan').innerHTML=Object.keys(PN).filter(k=>D.plan[k]).map(k=>`<option value="${k}">${PN[k]}</option>`).join('');$('#plan').onchange=e=>{st.plan=e.target.value;calc()};
 $('#lim').onclick=e=>{if(e.target.dataset.l==null)return;st.mode=e.target.dataset.l;lims();calc()};const lims=()=>document.querySelectorAll('#lim button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===st.mode));lims();
 $('#bud').oninput=e=>{st.bud=BUD[+e.target.value];calc()};$('#q').oninput=e=>{st.q=+e.target.value;calc()};$('#lag').oninput=e=>{st.lag=+e.target.value;calc()};
-$('#rest').onchange=e=>{st.rest=+e.target.value;calc()};$('#slow').onchange=e=>{st.f=+e.target.value;calc()};$('#stair').onchange=e=>{st.stair=+e.target.value;calc()};$('#cap').onchange=e=>{st.cap=+e.target.value;calc()};
+$('#rest').onchange=e=>{st.rest=+e.target.value;calc()};$('#slow').onchange=e=>{st.f=+e.target.value;calc()};$('#stair').onchange=e=>{st.stair=+e.target.value;calc()};$('#bat').onchange=e=>{st.cap=+e.target.value;calc()};
 $('#v3').textContent='위에서 보기';$('#v3').onclick=()=>{const f=map.getPitch()>10;map.easeTo({pitch:f?0:52,bearing:f?0:-12});$('#v3').textContent=f?'입체로 보기':'위에서 보기'};
 $('#v4').onclick=()=>{st.mode4=!st.mode4;$('#v4').setAttribute('aria-pressed',st.mode4);if(st.mode4)map.easeTo({center:[127.9,36.7],zoom:6.35,pitch:60,bearing:-16});dirty=true};
 $('#home').onclick=()=>map.easeTo({center:[127.85,35.45],zoom:6.5,pitch:48,bearing:-8});

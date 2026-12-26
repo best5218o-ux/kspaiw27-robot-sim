@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소방 4족보행로봇 4D 출동 시뮬레이션</title>
+<meta name="description" content="2025년 건축물 화재 기록을 3차원 지도와 시간축으로 재생하며, 소방 4족보행로봇 40대가 불이 꺼지기 전에 도착하는지 계산합니다.">
+<link rel="stylesheet" href="../vendor/maplibre-gl.css"><link rel="stylesheet" href="app.css">
+</head><body>
+<div id="map" aria-label="전국 화재와 로봇 출동을 재생하는 3차원 지도"></div>
+<header id="top">
+  <h1>소방 4족보행로봇 4D 출동 시뮬레이션</h1>
+  <nav role="tablist"><button data-v="map" aria-selected="true" role="tab">출동 지도</button><button data-v="site" role="tab">화재 현장</button><button data-v="res" role="tab">결과 비교</button><button data-v="how" role="tab">계산 방법</button></nav>
+</header>
+<aside id="side">
+  <section id="kpi"><p class="lab" id="kL"></p><p class="num"><b id="k1">–</b><span>완진 전 도달</span></p><p class="num s"><b id="k2">–</b><span>소방대 도착 후 10분 이내</span></p><p class="cmp" id="kc"></p>
+  <div class="st" id="rob"></div></section>
+  <section><h2>로봇 거점</h2><select id="plan"></select></section>
+  <section><h2>출동 범위</h2><div class="seg" id="lim"><button data-l="0">본부 관할 전역</button><button data-l="40">편도 40분</button><button data-l="20">편도 20분</button><button data-l="10">편도 10분</button></div></section>
+  <section class="rg"><label for="q">세팅 시간 <output id="qo"></output></label><input id="q" type="range" min="0" max="20" value="5"><label for="lag">소방대보다 늦은 출발 <output id="lo"></output></label><input id="lag" type="range" min="0" max="20" value="0"></section>
+  <section id="now"><h2>지금 진행 중인 화재 <em id="nn"></em></h2><div id="list"></div></section>
+</aside>
+<div id="tools"><button id="v3">입체 보기</button><button id="v4" aria-pressed="false">시간을 높이로</button><button id="home">전국</button></div>
+<footer id="bar">
+  <button id="play" aria-label="재생">▶</button>
+  <div id="clk"><b id="dt"></b><span id="tm"></span></div>
+  <div id="tl"><canvas id="hist"></canvas><input id="seek" type="range" min="0" max="525599" step="1" value="0" aria-label="시각"></div>
+  <select id="spd" aria-label="재생 속도"><option value="5">1초에 5분</option><option value="20" selected>1초에 20분</option><option value="60">1초에 1시간</option><option value="360">1초에 6시간</option><option value="1440">1초에 하루</option></select>
+  <select id="jump" aria-label="시점 이동"></select>
+</footer>
+<div id="site" class="view" hidden><canvas id="c3"></canvas><div id="pip" hidden><span>로봇 가까이 보기</span></div><div id="sh"></div><div id="sc"></div>
+  <div id="sb"><button id="sp">▶</button><div id="strk"><div id="mk"></div><input id="ss" type="range" min="0" max="1000" value="0" aria-label="신고 후 시각"></div><select id="sv" aria-label="현장 재생 속도"><option value="1">1초에 1분</option><option value="3" selected>1초에 3분</option><option value="10">1초에 10분</option></select></div></div>
+<div id="res" class="view doc" hidden></div>
+<div id="how" class="view doc" hidden></div>
+<div id="tip" hidden></div>
+<script src="../vendor/maplibre-gl.js"></script><script src="../vendor/deck.min.js"></script>
+<script src="data10.js"></script><script src="routes10.js"></script><script src="sim.js"></script><script src="howto.js"></script>
+<script type="importmap">{"imports":{"three":"./../vendor/three.module.min.js"}}</script>
+<script type="module" src="app.js"></script>
+</body></html>

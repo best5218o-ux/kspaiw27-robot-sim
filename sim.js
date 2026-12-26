@@ -1,23 +1,43 @@
-/* 브라우저 안 모의계산. C 엔진(sim10.c)과 같은 규칙이며 test10.py가 두 결과를 대조한다. */
+/* 브라우저 안 모의계산. C 엔진(sim14.c)과 같은 규칙이며 test12.py가 두 결과를 대조한다.
+   판단: 소방대가 출동할 때 신고 정보로 한 번, 소방대가 도착한 뒤에는 불이 꺼질 때까지 5분마다 현장 보고로 다시.
+   보내는 조건: 로봇이 도달할 때 타고 있을 확률 ≥ 본부의 기준 λ × 편도 주행시간(분). 첫 판단에서 관할 화재에는 늘 보낸다. */
 (function(){
-const D=window.D,V=D.ev,N=V.t.length,NB=D.b.la.length;
+const D=window.D,V=D.ev,N=V.t.length,PB=window.PRB,GT=PB.G,K=GT.length,HZ=PB.HZ,NH=HZ.length;
+const rd=(s,j)=>((s.charCodeAt(2*j)-35)*90+s.charCodeAt(2*j+1)-35)/8000;
+const lG=GT.map(Math.log),lH=HZ.map(Math.log),OFF=new Int32Array(N+1);for(let i=0;i<N;i++)OFF[i+1]=OFF[i]+PB.lc[i];
+const ip=(x,g,f)=>{const n=g.length;if(x<=g[0])return f(0);if(x>=g[n-1])return f(n-1);let k=1;while(g[k]<x)k++;const u=(x-g[k-1])/(g[k]-g[k-1]);return f(k-1)*(1-u)+f(k)*u};
+/* 신고 정보만으로: 신고 뒤 T분에 타고 있을 확률 */
+const prob=(i,T)=>ip(Math.log(Math.max(T,7)),lG,k=>rd(PB.s,i*K+k));
+/* 현장 보고로: k번째 재판단 때, 앞으로 h분 뒤에도 타고 있을 확률 */
+const later=(i,k,h)=>ip(Math.log(h),lH,z=>rd(PB.q,(OFF[i]+k-1)*NH+z));
+const crew=i=>Math.max(V.crew[i],V.dep[i]);
+/* 신고 뒤 s분에 할 수 있는 가장 최근 판단으로 본 확률. d는 그때부터 도달까지(분) */
+function at(i,s,d){const k=Math.min(Math.floor((s-crew(i))/5),PB.lc[i]);return k>=1?later(i,k,d):prob(i,s+d)}
 const pos=D.hqb.map(a=>{const o={};a.forEach((j,i)=>o[j]=i);return o});
+const evc=new Map();
+function events(lag,once){const key=lag+'|'+once;let r=evc.get(key);if(r)return r;const M=N*64,a=new Float64Array(N+(once?0:OFF[N]));let n=0;
+  for(let i=0;i<N;i++){const s0=V.dep[i]+lag;a[n++]=(V.t[i]+s0)*M+i*64;if(!once)for(let k=1;k<=PB.lc[i];k++)a[n++]=(V.t[i]+Math.max(crew(i)+5*k,s0))*M+i*64+k}
+  a.sort();if(evc.size>6)evc.clear();evc.set(key,a);return a}
+/* o.mode: 'ai' 갱신 판단, 'once' 출동할 때 한 번만, 'fix' 편도 lim분 이내. lam: 본부별 λ 배열 */
 function run(plan,o={}){
-  const q=o.q??5,lag=o.lag??0,lim=o.lim??1e9,rest=o.rest??120,f=o.f??1,m=plan.length,fr=new Float64Array(m).fill(-1e18);
+  const q=o.q??5,lag=o.lag??0,rest=o.rest??120,f=o.f??1,stair=o.stair||0,mode=o.mode||'fix',lim=o.lim??1e9,lam=o.lam,m=plan.length,fr=new Float64Array(m).fill(-1e18),ev=events(lag,mode!=='ai'),M=N*64,watch=o.watch??-1,log=[];
   const by=D.hq.map((_,h)=>{const a=[];plan.forEach((j,r)=>{if(D.b.h[j]===h)a.push([r,j,pos[h][j]])});return a});
-  const who=new Int16Array(N).fill(-1),S=new Float64Array(N),A=new Float64Array(N).fill(1e9),W=new Float64Array(N),hit=new Uint8Array(N),early=new Uint8Array(N);
-  let n=0,h=0,e10=0,go=0,back=0;
-  for(let i=0;i<N;i++){
-    if(V.ok[i])n++;
-    const s=V.dep[i]+lag,E=Math.min(Math.max(V.out[i],0),2880),hx=D.X[V.g[i]][V.h[i]];let bd=1e18,b=-1;S[i]=s;
-    if(hx)for(const [r,j,k] of by[V.h[i]]){
-      if(fr[r]>V.t[i]+s)continue;let x=hx[k]/1000;if(x<0)continue;const own=j===V.own[i];x*=V.mu[i]/1e6*f;if(own&&V.ov[i]>=0)x=V.ov[i]/1e4*f;
-      if(!own&&x>lim)continue;if(x<bd){bd=x;b=r}}
-    if(b<0)continue;go++;const a=s+bd,en=a+q;who[i]=b;A[i]=a;W[i]=bd;
-    if(V.ok[i]&&en<E){hit[i]=1;h++;if(en<=Math.max(V.crew[i],V.dep[i])+10){early[i]=1;e10++}fr[b]=V.t[i]+E+bd+rest}
-    else{if(V.ok[i])back++;const rem=E-s;fr[b]=V.t[i]+Math.max(E,s)+(rem>0?Math.min(rem,bd):0)}
+  const who=new Int16Array(N).fill(-1),S=new Float64Array(N),A=new Float64Array(N).fill(1e9),W=new Float64Array(N),hit=new Uint8Array(N),early=new Uint8Array(N),near=new Int16Array(N).fill(-1),re=new Uint8Array(N),ent=new Float64Array(N).fill(1e9);
+  let n=0,h=0,e10=0,go=0,rn=0,drv=0;for(let i=0;i<N;i++)n+=V.ok[i];
+  for(let z=0;z<ev.length;z++){
+    const v=ev[z],now=Math.floor(v/M),r0=v-now*M,i=Math.floor(r0/64),k=r0-i*64;if(who[i]>=0)continue;
+    const s=now-V.t[i],E=Math.min(Math.max(V.out[i],0),2880),hx=D.X[V.g[i]][V.h[i]];if(k&&(!V.ok[i]||E<=s))continue;if(!k)S[i]=s;
+    let bd=1e18,b=-1,bo=false;if(hx)for(const [r,j,c] of by[V.h[i]]){if(fr[r]>now)continue;let x=hx[c]/1000;if(x<0)continue;const own=j===V.own[i];x*=V.mu[i]/1e6*f;if(own&&V.ov[i]>=0)x=V.ov[i]/1e4*f;if(x<bd){bd=x;b=r;bo=own}}
+    if(b<0){if(i===watch)log.push({s,k,b:-1});continue}
+    near[i]=b;W[i]=bd;A[i]=s+bd;let send,p=null,need=null;
+    if(mode==='fix')send=(!k&&bo)||bd<=lim;else{p=k?later(i,k,bd+q):prob(i,s+bd+q);need=lam[V.h[i]]*bd;send=(!k&&bo)||p>=need}
+    if(i===watch)log.push({s,k,b,bd,p,need,own:bo,send});
+    if(!send)continue;go++;if(k){rn++;re[i]=k}const a=s+bd,en=a+q+(stair?V.sf[i]*5.274/stair/60:0),rem=E-s;who[i]=b;S[i]=s;ent[i]=en;
+    if(V.ok[i]&&en<E){hit[i]=1;h++;if(en<=crew(i)+10){early[i]=1;e10++}fr[b]=V.t[i]+E+bd+rest;drv+=2*bd}
+    else{const bk=rem>0?Math.min(rem,bd):0;fr[b]=V.t[i]+Math.max(E,s)+bk;drv+=2*bk}
   }
-  return {n,h,e10,go,who,S,A,W,hit,early,plan,q,rest,p:100*h/n,p10:100*e10/n,per:go/m/365};
+  let l=0,lh=0,sh=0;for(let i=0;i<N;i++)if(V.ok[i]){if(V.out[i]>=60){l++;lh+=hit[i]}else sh+=hit[i]}
+  return{lag0:lag,n,h,e10,go,rn,drv:drv/60,near,who,S,A,W,ent,hit,early,re,plan,q,rest,mode,lam,lim,log,l,lh,p:100*h/n,pl:100*lh/l,ps:100*sh/(n-l),p10:100*e10/n,per:go/m/365};
 }
-window.SIM={run,N};
+window.SIM={run,N,prob,later,at,crew,lc:PB.lc};
 })();

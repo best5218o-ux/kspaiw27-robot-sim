@@ -8,7 +8,7 @@ def ok(name,c):
 with sync_playwright() as p:
     px=os.environ.get('HTTPS_PROXY'); b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--enable-unsafe-swiftshader'],proxy={'server':px,'bypass':'127.0.0.1'} if px else None)
     g=b.new_context(viewport={'width':1280,'height':760},ignore_https_errors=True).new_page(); g.set_default_timeout(120000); er=[]; g.on('pageerror',lambda e:er.append(str(e)[:200])); g.goto(U); g.wait_for_function('window.APP&&APP.R'); J=g.evaluate
-    R=J('''K=>{const o={};for(const k of K){const [p,m,b,v]=k.split("|"),z=m==="all"?0:D.lam[m][p][b],x=m==="all"?{mode:"fix",lim:1e9}:m==="fix"?{mode:"fix",lim:z}:m==="two"?{mode:"two",lim:z[0],w:z[1],l2:z[2]}:{mode:m,lam:z};if(v==="v1")Object.assign(x,{q:3,lag:4,rest:0,f:1.2});if(v==="v2")Object.assign(x,{stair:.4,cap:60});if(v==="v3")Object.assign(x,{cap:180});const r=SIM.run(D.plan[p],x);o[k]=[r.h,r.e10,r.go,r.rn,r.drv,r.act]}return o}''',list(C))
+    R=J('''K=>{const o={};for(const k of K){const [p,m,b,v]=k.split("|"),z=m==="all"?0:(v==="H"?D.lamH:D.lam)[m][p][b],x=m==="all"?{mode:"fix",lim:1e9}:m==="fix"?{mode:"fix",lim:z}:m==="two"?{mode:"two",lim:z[0],w:z[1],l2:z[2]}:{mode:m,lam:z};if(v==="v1")Object.assign(x,{q:3,lag:4,rest:0,f:1.2});if(v==="v2")Object.assign(x,{stair:.4,cap:60});if(v==="v3")Object.assign(x,{cap:180});const r=SIM.run(D.plan[p],x);o[k]=[r.h,r.e10,r.go,r.rn,r.drv,r.act]}return o}''',list(C))
     for k in C:
         for a,c,m in zip(R[k],C[k],('도달','10분내','출동','재판단','주행','활동')): ok(f'{k} {m} {a} {c}',abs(a-c)<=3)
     F=lambda x:[None if (v is None or v!=v) else v for v in x]
@@ -21,10 +21,12 @@ with sync_playwright() as p:
     for q in (0,3,10,20,5): S('#q',q); ok(f'세팅 {q}',J(f'APP.R.q==={q}&&document.querySelector("#qo").textContent==="{q}분"'))
     for k,B in enumerate((5,10,15,20,25,30,35,40)): S('#bud',k); ok(f'주행시간 단계 {B}',J(f'APP.st.bud==={B}&&document.querySelector("#budo").textContent.includes("{B}분")')); r=J('[APP.R.act,APP.RS.act,APP.R.drv,APP.RS.drv]'); ok(f'{B}분 활동시간이 AI에서 김 {r}',r[0]>r[1]); ok(f'{B}분 주행시간이 같음 {r}',abs(r[2]/r[3]-1)<.03 or B<=5)
     S('#bud',3)
-    for l in ('once','two','fix','all','ai'): g.click(f'#lim button[data-l="{l}"]'); ok('방법 '+l,J(f'APP.st.mode==="{l}"&&APP.R.mode==="{"fix" if l=="all" else l}"'))
+    for l in ('tab','once','two','fix','all','ai'): g.click(f'#lim button[data-l="{l}"]'); ok('방법 '+l,J(f'APP.st.mode==="{l}"&&APP.R.mode==="{"fix" if l=="all" else l}"'))
+    h=J('APP.R.act'); g.select_option('#per','all'); ok('전국 합계만 같게',abs(J('APP.R.act')-C['new|ai|20'][5])<3); g.select_option('#per','hq'); ok('본부마다 같게',J('APP.R.act')==h and abs(h-C['new|ai|20|H'][5])<3)
+    q=J('''(()=>{const r=APP.R,f=APP.RS,a=D.hq.map(()=>[0,0]);for(let i=0;i<SIM.N;i++){if(r.hit[i])a[D.ev.h[i]][0]+=r.end[i]-r.ent[i];if(f.hit[i])a[D.ev.h[i]][1]+=f.end[i]-f.ent[i]}return a.map(x=>x[0]/x[1]-1)})()'''); ok(f'18개 본부 모두 증가 {min(q):.3f}~{max(q):.3f}',len(q)==18 and min(q)>.04)
     for i,v in (('#rest','0'),('#slow','1.5'),('#stair','0.4'),('#bat','60')): h=J('APP.R.h'); S(i,v); ok(f'조건 {i}',J('APP.R.h')!=h)
     ok('같은 이름의 요소 없음',J('[...document.querySelectorAll("[id]")].map(e=>e.id).length==new Set([...document.querySelectorAll("[id]")].map(e=>e.id)).size'))
-    S('#rest','120');S('#slow','1');S('#stair','0.1');S('#bat','90'); ok('조건을 되돌림',J('APP.R.h')==C['new|ai|20'][0])
+    S('#rest','120');S('#slow','1');S('#stair','0.1');S('#bat','90'); ok('조건을 되돌림',J('APP.R.h')==C['new|ai|20|H'][0])
     for k in ('special','mclp','all','new'): g.select_option('#plan',k); ok('배치 '+k,J(f'APP.R.plan===D.plan["{k}"]'))
     t=J('APP.st.t'); J('document.querySelector("#play").click()'); g.wait_for_timeout(2500); ok('재생',J('APP.st.t')>t); J('document.querySelector("#play").click()'); t=J('APP.st.t'); g.wait_for_timeout(600); ok('멈춤',J('APP.st.t')==t)
     for i in range(3): g.select_option('#jump',str(i)); ok(f'시점 {i}',J(f'APP.st.t===D.jump[{i}].t'))
@@ -46,7 +48,7 @@ with sync_playwright() as p:
         for k in range(J('APP.site.S.length')): J(f'(()=>{{const s=APP.site;s.setCam("auto");s.shot={k};s.su=.5;const q=s.S[{k}];s.t=(q.a+q.z)/2;s.snapCam=true;s.draw(.5);return 1}})()')
         for c in ('street','sky','robot','free'): J(f'(()=>{{const s=APP.site;s.setCam("{c}");s.t=s.o?Math.min(s.o.e+.6,s.max):s.out/2;s.draw(.5);return 1}})()')
         ok(f'현장 {i}',J(f'APP.site.i==={i}&&document.querySelectorAll("#mk span").length>=4')); ok(f'현장 도달 {i}',J(f'(!!APP.site.o&&APP.site.o.hit)===!!APP.R.hit[{i}]')); ok(f'현장 화면 {i}',J('(()=>{const s=APP.site;s.setCam("auto");s.shot=1;s.draw(.1);const c=document.createElement("canvas");c.width=64;c.height=40;const g=c.getContext("2d");g.drawImage(s.r.domElement,0,0,64,40);const d=g.getImageData(0,0,64,40).data;let a=0,b=0;for(let i=0;i<d.length;i+=4){a+=d[i];b+=d[i]*d[i]}a/=2560;return Math.sqrt(b/2560-a*a)>8})()'))
-    J('APP.view("res")'); g.wait_for_timeout(1500); ok('결과표',J('document.querySelectorAll("#res tbody tr").length>=17')); x=J('[...document.querySelectorAll("#res tr.me td")].at(-3)?.textContent'); ok('결과표와 엔진 '+str(x),x==J('APP.R.p.toFixed(1)+"%"')); ok('도달 확률 기준의 옛 글 없음',J('!/필요한 확률|도달할 때 타고 있을 확률/.test(document.body.textContent)'))
+    J('APP.view("res")'); g.wait_for_timeout(1500); ok('결과표',J('document.querySelectorAll("#res tbody tr").length>=18')); x=J('[...document.querySelectorAll("#res tr.me td")].at(-3)?.textContent'); ok('결과표와 엔진 '+str(x),x==J('APP.R.p.toFixed(1)+"%"')); ok('도달 확률 기준의 옛 글 없음',J('!/필요한 확률|도달할 때 타고 있을 확률/.test(document.body.textContent)'))
     J('APP.view("how")'); ok('방법',J('document.querySelector("#how").textContent.length>1500')); ok('「닿」 없음',J('!document.documentElement.innerHTML.includes("\\ub2ff")'))
     g.set_viewport_size({'width':390,'height':844}); J('APP.view("map")'); g.wait_for_timeout(2500); ok('휴대전화 가로 넘침',J('document.documentElement.scrollWidth<=392')); g.screenshot(path='/tmp/s_m.png'); J('(APP.site.hold=false,APP.view("site"))'); g.wait_for_timeout(4000); g.screenshot(path='/tmp/s_ms.png')
     ok('오류 없음 '+str(er[:2]),not er); b.close()

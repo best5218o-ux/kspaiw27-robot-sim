@@ -41,4 +41,3 @@ def reach(i, q=5.):
 if __name__ == '__main__':
     print('소방대 도착 뒤 분: 화재 수, 60분 이상, AUC(신고 정보만), AUC(현장 보고까지)')
     for k in (1, 2, 4, 6): print(5 * k, table(k))
-    i = 4011; print(D['g']['n'][E['g'][i]], D['pl'][E['pl'][i]], '초진', E['ctl'][i], '완진', E['out'][i]); print(reach(i)[:12])

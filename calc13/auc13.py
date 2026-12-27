@@ -35,7 +35,7 @@ def table(k):
         a.append(call(i, 60.) / max(call(i, t), 1e-6)); b.append(field(i, k, 60. - t)); y.append(E['out'][i] >= 60)
     return len(y), sum(y), round(auc(a, y), 3), round(auc(b, y), 3)
 def reach(i, q=5.):
-    lam = D['lam']['ai']['new']['20'][E['h'][i]]; W = [1 + .25 * n for n in range(596)]
+    lam = D['lamH']['ai']['new']['20'][E['h'][i]]; W = [1 + .25 * n for n in range(596)]
     best = lambda f: max([w for w in W if f(w) >= lam * w] or [0])
     return [(E['dep'][i], best(lambda w: call(i, E['dep'][i] + w + q)))] + [(crew(i) + 5 * k, best(lambda w: field(i, k, w + q))) for k in range(1, P['lc'][i] + 1)]
 if __name__ == '__main__':

@@ -9,13 +9,13 @@ for x,n in ((m,'평균 층으로 판단'),(0.,'1층으로 보고 판단')):
     for _ in range(9):
         c=(lo+hi)/2; r=q['simulate'](S,'ai',[v*c for v in L]); lo,hi=(c,hi) if r['주행']>a['주행'] else (lo,c)   # 주행시간을 같게
     print(f"발화층을 모름, {n}: 고정 범위보다 {100*(r['활동']/f['활동']-1):.1f}% 김, 20분 안 {r['d20']:.1f}%")
-y=[V['out'][i]>60 for i in range(N)]
-def auc(p):
-    o=sorted(range(N),key=lambda i:p[i]); k=[0]*N; i=0
-    while i<N:
+def auc(p,y):
+    M=len(p); o=sorted(range(M),key=lambda i:p[i]); k=[0]*M; i=0
+    while i<M:
         j=i
-        while j+1<N and p[o[j+1]]==p[o[i]]: j+=1
+        while j+1<M and p[o[j+1]]==p[o[i]]: j+=1
         for z in range(i,j+1): k[o[z]]=(i+j)/2+1
         i=j+1
-    n=sum(y); return (sum(k[i] for i in range(N) if y[i])-n*(n+1)/2)/(n*(N-n))
-print('신고 때 60분 넘게 탈 화재의 AUC: AI %.4f, 비율표 %.4f'%(auc([g['call'](i,60) for i in range(N)]),auc([g['rate_call'](i,60) for i in range(N)])))
+    n=sum(y); return (sum(k[i] for i in range(M) if y[i])-n*(n+1)/2)/(n*(M-n))
+for t,ix in (('활동시간을 계산한 화재(논문 값)',ok),('출동을 모의한 모든 화재',range(N))):
+    y=[V['out'][i]>60 for i in ix]; print('신고 때 60분 넘게 탈 화재의 AUC, %s %d건: AI %.4f, 비율표 %.4f'%(t,len(ix),auc([g['call'](i,60) for i in ix],y),auc([g['rate_call'](i,60) for i in ix],y)))

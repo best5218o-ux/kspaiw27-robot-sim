@@ -22,6 +22,6 @@ def draw62(out,FW=6.7,FH=1.55):
     for r,y in enumerate(ys):
         h=H[y]; b0=h['기존고정']; p=0
         for (a_,b_),col,hc in zip((('기존고정','고정'),('고정','표'),('표','식')),('#b9c0c5',Bl,'#e0a030'),(None,None,'////')): v=100*(h[b_]-h[a_])/b0; d.bar(r,v,bottom=p,width=.66,color=col,hatch=hc,edgecolor='white' if hc else col,linewidth=0); p+=v
-    d.set_xticks(range(len(ys)),["'"+y[2:] for y in ys]); d.set_xlim(-.55,len(ys)-.45); d.set_ylim(0,YD); d.set_yticks(range(0,YD,5)); d.set_xlabel('Test year',fontsize=7.5,labelpad=1.5); d.set_ylabel('Work (%)',fontsize=7.5,labelpad=1.5); deco(d); d.tick_params(axis='x',length=0)
+    d.set_xticks(range(len(ys)),["'"+y[2:] for y in ys]); d.set_xlim(-.55,len(ys)-.45); d.set_ylim(0,YD); d.set_yticks(range(0,YD,5)); d.set_xlabel('Test year',fontsize=7.5,labelpad=1.5); d.set_ylabel('Gain (%)',fontsize=7.5,labelpad=1.5); deco(d); d.tick_params(axis='x',length=0)
     for x,y,s,cl in TXD: d.text(x,y,s,fontsize=7,ha='left',va='center',color=cl)
     fig.savefig(out); return fig
